@@ -1,0 +1,9 @@
+name = input("What is your name")
+
+Minecrafts = [name]
+Minecrafts.append("Hello")
+number = int(input("how many numbers"))
+
+for x in range(number):
+    for u in Minecrafts:
+        print(u)
