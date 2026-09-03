@@ -1,0 +1,297 @@
+import pygame
+import random
+
+pygame.init()
+
+WIDTH, HEIGHT = 900, 550
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Ninja Fight")
+
+clock = pygame.time.Clock()
+
+WHITE = (255, 255, 255)
+BLACK = (20, 20, 25)
+RED = (220, 50, 50)
+GREEN = (50, 220, 80)
+BLUE = (40, 100, 220)
+PURPLE = (150, 50, 180)
+YELLOW = (255, 220, 50)
+GRAY = (80, 80, 90)
+
+font = pygame.font.Font(None, 40)
+big_font = pygame.font.Font(None, 75)
+
+player = pygame.Rect(150, 320, 60, 110)
+enemy = pygame.Rect(700, 320, 60, 110)
+
+player_hp = 100
+enemy_hp = 100
+
+attack_timer = 0
+enemy_timer = 0
+game_over = False
+message = ""
+
+# Buttons
+left_button = pygame.Rect(40, 450, 120, 70)
+right_button = pygame.Rect(180, 450, 120, 70)
+attack_button = pygame.Rect(650, 440, 200, 85)
+
+
+def draw_ninja(rect, color):
+    # Head
+    pygame.draw.circle(
+        screen, color,
+        (rect.centerx, rect.y + 25), 25
+    )
+
+    # Body
+    pygame.draw.rect(
+        screen, color,
+        (rect.x + 10, rect.y + 45, 40, 45)
+    )
+
+    # Legs
+    pygame.draw.rect(
+        screen, color,
+        (rect.x + 8, rect.y + 85, 18, 25)
+    )
+
+    pygame.draw.rect(
+        screen, color,
+        (rect.x + 34, rect.y + 85, 18, 25)
+    )
+
+    # Eyes
+    pygame.draw.circle(
+        screen, WHITE,
+        (rect.x + 20, rect.y + 23), 4
+    )
+    pygame.draw.circle(
+        screen, WHITE,
+        (rect.x + 40, rect.y + 23), 4
+    )
+
+
+def draw_health(x, y, hp):
+    pygame.draw.rect(
+        screen, RED,
+        (x, y, 250, 25)
+    )
+
+    pygame.draw.rect(
+        screen, GREEN,
+        (x, y, max(0, hp) * 2.5, 25)
+    )
+
+
+def reset():
+    global player_hp, enemy_hp
+    global game_over, message
+
+    player.x = 150
+    enemy.x = 700
+
+    player_hp = 100
+    enemy_hp = 100
+
+    game_over = False
+    message = ""
+
+
+running = True
+
+while running:
+
+    clock.tick(60)
+
+    for event in pygame.event.get():
+
+        if event.type == pygame.QUIT:
+            running = False
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+
+            mouse = event.pos
+
+            if game_over:
+                reset()
+
+            else:
+
+                # LEFT
+                if left_button.collidepoint(mouse):
+                    player.x -= 50
+
+                # RIGHT
+                if right_button.collidepoint(mouse):
+                    player.x += 50
+
+                # ATTACK
+                if attack_button.collidepoint(mouse):
+
+                    distance = abs(
+                        player.centerx - enemy.centerx
+                    )
+
+                    if distance < 150:
+                        damage = random.randint(10, 20)
+                        enemy_hp -= damage
+
+                        # Enemy counter attack
+                        player_hp -= random.randint(3, 10)
+
+    if not game_over:
+
+        # Keep player inside screen
+        player.x = max(
+            0,
+            min(WIDTH - player.width, player.x)
+        )
+
+        # Enemy follows player
+        if enemy.centerx < player.centerx:
+            enemy.x += 2
+
+        elif enemy.centerx > player.centerx:
+            enemy.x -= 2
+
+        # Enemy automatically attacks when close
+        distance = abs(
+            player.centerx - enemy.centerx
+        )
+
+        if distance < 100:
+
+            enemy_timer += 1
+
+            if enemy_timer > 45:
+                player_hp -= random.randint(4, 9)
+                enemy_timer = 0
+
+        # Win / lose
+        if enemy_hp <= 0:
+            game_over = True
+            message = "YOU WIN!"
+
+        elif player_hp <= 0:
+            game_over = True
+            message = "YOU LOSE!"
+
+
+    # ---------------- DRAW ----------------
+
+    # Background
+    screen.fill(BLACK)
+
+    # Moon
+    pygame.draw.circle(
+        screen,
+        YELLOW,
+        (760, 90),
+        45
+    )
+
+    # Stars
+    for x in range(50, 900, 100):
+        pygame.draw.circle(
+            screen,
+            WHITE,
+            (x, 70),
+            2
+        )
+
+    # Ground
+    pygame.draw.rect(
+        screen,
+        GRAY,
+        (0, 430, WIDTH, 120)
+    )
+
+    # Health
+    draw_health(40, 30, player_hp)
+    draw_health(610, 30, enemy_hp)
+
+    name1 = font.render("NINJA", True, WHITE)
+    name2 = font.render("ENEMY", True, WHITE)
+
+    screen.blit(name1, (40, 65))
+    screen.blit(name2, (610, 65))
+
+    # Ninjas
+    draw_ninja(player, BLUE)
+    draw_ninja(enemy, PURPLE)
+
+    # Buttons
+    pygame.draw.rect(
+        screen, BLUE,
+        left_button,
+        border_radius=15
+    )
+
+    pygame.draw.rect(
+        screen, BLUE,
+        right_button,
+        border_radius=15
+    )
+
+    pygame.draw.rect(
+        screen, RED,
+        attack_button,
+        border_radius=15
+    )
+
+    left_text = font.render("LEFT", True, WHITE)
+    right_text = font.render("RIGHT", True, WHITE)
+    attack_text = font.render("⚔ ATTACK", True, WHITE)
+
+    screen.blit(
+        left_text,
+        (left_button.x + 20, left_button.y + 20)
+    )
+
+    screen.blit(
+        right_text,
+        (right_button.x + 15, right_button.y + 20)
+    )
+
+    screen.blit(
+        attack_text,
+        (attack_button.x + 30, attack_button.y + 20)
+    )
+
+    # Game over screen
+    if game_over:
+
+        text = big_font.render(
+            message,
+            True,
+            YELLOW
+        )
+
+        screen.blit(
+            text,
+            (
+                WIDTH // 2 - text.get_width() // 2,
+                180
+            )
+        )
+
+        restart = font.render(
+            "CLICK ANYWHERE TO PLAY AGAIN",
+            True,
+            WHITE
+        )
+
+        screen.blit(
+            restart,
+            (
+                WIDTH // 2 - restart.get_width() // 2,
+                260
+            )
+        )
+
+    pygame.display.update()
+
+
+pygame.quit()
