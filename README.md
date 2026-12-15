@@ -6,10 +6,10 @@ ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook
 It uses no account, no cloud database, no AI service and no internet permission.
 All personal data stays in the app's private storage on the phone.
 
-The brand icon is a clean vector mark made from the supplied hand-drawn ice-cube
-sketch (a cube with an "i" mark above water lines), drawn in dark yellow `#D6A900`
-on charcoal `#242424`. The original photo was not used directly because it contains
-a wooden desk, paper shadows and video interface overlays.
+The launcher icon is a vector adaptation of the supplied hand-drawn ice-cube sketch
+(a cube with an "i" mark above water lines). The exact supplied image still has to be
+placed into the launcher icon resources; the current vector mark is a stand-in until
+that image is available in the project.
 
 ---
 
@@ -58,14 +58,26 @@ Meeting title, date, participants, description and agenda. Microphone recording 
 start, pause, resume, stop, a live timer and a permanent notification while recording.
 Recordings can be played, renamed, deleted and shared. Notes can be written during the
 recording with optional timestamps. Action items are real tasks linked to the meeting.
-Dictation uses the phone's speech recognition service and appends the recognised text
-with a timestamp. If recognition is unavailable or fails, the app says so and you can
-type or edit the transcript by hand. It never pretends audio was transcribed.
+**Change into text:** every saved recording has a **Change into text** button. Tap it
+and the app converts that recording into text fully on the phone, with no internet.
+An English speech model is bundled inside the app; no download and no account are
+needed. The text is added to the transcript and you can edit it by hand. If the
+recording has no clear speech, the app says so and nothing is invented.
+
+**Which voices are recorded:** recording uses the phone microphone. It keeps your
+voice and the voices of other people in the room. Ask everyone for consent first.
+Android does not allow apps to record phone call audio or the call audio of other
+apps (for example WhatsApp, Meet or Discord). If a call is on speaker, the microphone
+may pick up some of it, but this is not guaranteed.
+
+Live dictation uses the phone's speech recognition service and appends the recognised
+text with a timestamp. If recognition is unavailable or fails, the app says so and
+you can type or edit the transcript by hand.
 
 ### Sharing and export
 Native share sheet for notes, multiple notes, task lists, meetings, transcripts and
 audio recordings. TXT, PDF (generated with `android.graphics.pdf.PdfDocument`) and a
-JSON backup. Files can be saved to `Downloads/IVE Notes` on Android 10+, or to the
+JSON backup. Files can be saved to `Downloads/ICE Notes` on Android 10+, or to the
 app's external Downloads folder on Android 8–9. Backup and restore are in Settings.
 
 ### Settings
@@ -90,23 +102,27 @@ reachable from Home and from the Notes toolbar. The FAB always creates a new not
 | Preferences | SharedPreferences |
 | Background | AlarmManager exact alarms, BroadcastReceivers, foreground Service |
 | Audio | MediaRecorder (AAC in MPEG-4 container) |
-| Speech | Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE` |
+| Recording to text | Vosk 0.3.47 offline engine + bundled English model (`assets/model-en`) |
+| Live dictation | Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE` |
 | Sharing | Android Sharesheet and FileProvider |
 | Min SDK | 26 (Android 8.0) |
 | Target / compile SDK | 34 (Android 14) |
 | Build | Gradle 8.6, Android Gradle Plugin 8.3.2, KSP |
 
-No analytics, advertising, tracking, network or AI dependency is present.
+No analytics, advertising, tracking, cloud service or network dependency is present.
+The offline speech engine and its English model are packaged inside the APK, which
+raises the APK size from about 6 MB to about 83 MB.
 
 ---
 
 ## 3. The supplied icon
 
-`res/drawable/ic_launcher_foreground.xml` contains the cube, the "i" mark and the two
-water lines. It is used by `mipmap-anydpi-v26/ic_launcher.xml` and
-`ic_launcher_round.xml`, with a charcoal background and a monochrome layer for
-Android 13 themed icons. Because the minimum Android version is 26, adaptive icons
-cover every supported device.
+`res/drawable/ic_launcher_foreground.xml` currently contains a vector cube, "i" mark
+and two water lines as a stand-in. The exact supplied sketch image is not yet in the
+project, so it has not been placed on the launcher icon. The icon uses
+`mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, with a monochrome
+layer for Android 13 themed icons. Because the minimum Android version is 26,
+adaptive icons cover every supported device.
 
 ---
 
@@ -190,6 +206,7 @@ never wipes notes. Version 1→2 adds the `subtasks` table.
 
 * Database: `databases/ive_notes.db`
 * Recordings: `files/recordings/meeting_<id>_<time>.m4a`
+* Offline speech model: copied once from `assets/model-en` to `files/speech-model-en`
 * Attachments: `files/attachments/`
 * Shared exports: `cache/exports/`
 * Backups: wherever you save them through the system file picker
@@ -202,13 +219,18 @@ Audio and images can be shared separately from the share sheet.
 
 ## 8. Honest limitations
 
-* **Discord or other call audio cannot be captured.** Android does not let a normal
-  app record another app's call audio. ICE NOTES records the phone microphone in the
-  room, and only after an explicit Start. Ask participants for consent.
-* **Offline speech recognition depends on the device.** Dictation uses the installed
-  speech service. Some phones need a downloaded language pack and some have no
-  offline service at all. If recognition fails, the app reports the error and keeps
-  the manual transcript editable. Nothing is invented.
+* **Phone call audio cannot be captured.** Android does not let a normal app record
+  phone call audio or another app's call audio (for example WhatsApp, Meet or
+  Discord). ICE NOTES records the phone microphone, which keeps your voice and other
+  voices in the room when the phone is on speaker. It records only after an explicit
+  Start. Ask participants for consent.
+* **Recording to text is offline and English only for now.** The bundled Vosk model
+  understands English. Other languages are not recognised by Change into text.
+  Accuracy depends on clear speech, room noise and distance from the microphone.
+* **Live dictation depends on the device.** Live dictation uses the installed speech
+  service. Some phones need a downloaded language pack and some have no offline
+  service at all. If recognition fails, the app reports the error and keeps the
+  manual transcript editable. Nothing is invented.
 * **Exact alarms can be restricted by the system.** The app falls back to a normal
   alarm and offers a shortcut to the relevant system settings.
 * **Android 8–9 save exports to the app's external Downloads folder**, because
@@ -223,12 +245,12 @@ Audio and images can be shared separately from the share sheet.
 
 Performed in this environment:
 
-* `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 6.2 MB).
-* `:app:lintDebug` — **0 errors** (warnings only, mostly unused resources and
-  untranslated string literals).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionName 1.1.0,
-  minSdk 26, targetSdk 34, permissions as listed above.
+* `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 3,
+  versionName 1.2.0, minSdk 26, targetSdk 34, permissions as listed above.
 * No internet permission is present in the built APK.
+* The APK contains the Vosk native libraries and all 14 files of the bundled
+  English model under `assets/model-en`.
 
 Not performed here: running the app on a device or emulator. This build environment
 has no KVM and no usable hardware acceleration, so the APK was not executed. The
@@ -240,8 +262,10 @@ manual checks below still need a real phone.
 3. Create a task with a subtask and a reminder; complete it.
 4. Wait for a reminder; test Snooze in the notification.
 5. Record a meeting, pause, resume, stop, play it back.
-6. Export a note as TXT and PDF; share it.
-7. Export a backup, delete a note, restore the backup.
-8. Switch light, dark and system themes.
-9. Turn on airplane mode; every feature except dictation still works.
-10. Restart the phone and confirm a future reminder still fires.
+6. On the saved recording tap Change into text; confirm text appears in the transcript
+   while the phone is in airplane mode.
+7. Export a note as TXT and PDF; share it.
+8. Export a backup, delete a note, restore the backup.
+9. Switch light, dark and system themes.
+10. Turn on airplane mode; notes, tasks, recordings and Change into text still work.
+11. Restart the phone and confirm a future reminder still fires.
