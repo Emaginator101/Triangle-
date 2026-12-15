@@ -6,10 +6,10 @@ ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook
 It uses no account, no cloud database, no AI service and no internet permission.
 All personal data stays in the app's private storage on the phone.
 
-The launcher icon is a vector adaptation of the supplied hand-drawn ice-cube sketch
-(a cube with an "i" mark above water lines). The exact supplied image still has to be
-placed into the launcher icon resources; the current vector mark is a stand-in until
-that image is available in the project.
+The launcher icon is a vector trace of your supplied hand-drawn sketch: the ice cube
+with its "i" mark, the water ripples and the "ice Notes" lettering, on a white
+background. The traced drawing is in `icon-source.svg` and
+`res/drawable/ic_launcher_foreground.xml`.
 
 ---
 
@@ -117,12 +117,17 @@ raises the APK size from about 6 MB to about 83 MB.
 
 ## 3. The supplied icon
 
-`res/drawable/ic_launcher_foreground.xml` currently contains a vector cube, "i" mark
-and two water lines as a stand-in. The exact supplied sketch image is not yet in the
-project, so it has not been placed on the launcher icon. The icon uses
-`mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, with a monochrome
-layer for Android 13 themed icons. Because the minimum Android version is 26,
-adaptive icons cover every supported device.
+`res/drawable/ic_launcher_foreground.xml` contains a vector trace of the supplied
+hand-drawn sketch: the ice cube with the "i" mark, the water ripples and the
+"ice Notes" lettering with its snow outline and icicles. The background is white.
+The same drawing is kept in `icon-source.svg`, and `icon-preview.png` shows how it
+looks with a rounded-square and a circle launcher mask.
+
+The icon uses `mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, with a
+monochrome layer for Android 13 themed icons. Because the minimum Android version is
+26, adaptive icons cover every supported device.
+
+![ICE NOTES icon](icon-preview.png)
 
 ---
 
@@ -246,8 +251,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 3,
-  versionName 1.2.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 4,
+  versionName 1.2.1, minSdk 26, targetSdk 34, permissions as listed above.
 * No internet permission is present in the built APK.
 * The APK contains the Vosk native libraries and all 14 files of the bundled
   English model under `assets/model-en`.
