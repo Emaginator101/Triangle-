@@ -6,9 +6,8 @@ ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook
 It uses no account, no cloud database, no AI service and no internet permission.
 All personal data stays in the app's private storage on the phone.
 
-The launcher icon is a vector trace of your supplied hand-drawn sketch: the ice cube
-with its "i" mark, the water ripples and the "ice Notes" lettering, on a white
-background. The traced drawing is in `icon-source.svg` and
+The launcher icon is your supplied image: a black serif capital "I" on a white
+page. It is stored in `icon-source.svg` and
 `res/drawable/ic_launcher_foreground.xml`.
 
 ---
@@ -17,8 +16,8 @@ background. The traced drawing is in `icon-source.svg` and
 
 ### Home dashboard
 Greeting and date, search entry, quick actions (note, task, meeting, Studio, Free
-Write), recent notes, favourites, folders, upcoming tasks, upcoming reminders, meeting
-notebook shortcut and recent meetings. Floating glass five-item bottom navigation
+Write, Books, Browse Surfing), recent notes, favourites, folders, upcoming tasks,
+upcoming reminders, meeting notebook shortcut and recent meetings. Floating glass five-item bottom navigation
 (Home, Notes, Studio, Tasks, Settings), floating action button for a new note.
 Folders open from the folder button in the Notes header or from Home.
 
@@ -45,6 +44,9 @@ subtasks with their own checkboxes and five sections: Today, Upcoming, Overdue,
 Completed, All. A progress bar shows completed work. Meeting action items are tasks
 linked to the meeting. Tasks have no reminder feature: the reminder field was removed
 from the to-do editor on request, and old task reminders are cleared on upgrade.
+When a task becomes overdue, it leaves the main area (Today, Upcoming, All and the
+Home list) and appears only in the Overdue tab. Complete it or move its due date to
+bring it back.
 
 ### Studio
 A tab for visual thinking. Studio has **rooms**: each room is an endless board (no
@@ -62,6 +64,37 @@ line with an arrowhead between them; tap the same pair again to remove the link.
 Deleting a thing also removes its links. Rooms can be created, renamed and deleted;
 everything is stored in the local Room database. There is no limit on rooms, things
 or links.
+
+Studio also keeps **My books** (open any book from Studio, or start a new one) and
+**Files**. Tap **+ Add file** to keep PDF, Word (.doc, .docx), Excel (.xls, .xlsx,
+CSV), PowerPoint, text, images, audio, video, archives and any other file format.
+The file is copied into the app's private storage and shown with a type badge, its
+kind, size and date. Tap a file to open it with an app on your phone; long-press to
+open, share or remove it from Studio. The original file in your Downloads or other
+folder is not changed.
+
+### Books
+A full book writer. Create as many books as you like, each with its own title,
+author and cover colour. Inside a book you write **chapters** and, inside every
+chapter, **sub-chapters**. Each chapter and sub-chapter is a page where you can write
+a story, a note or any text. Chapters are numbered (1, 2, 3…) and sub-chapters use
+1.1, 1.2, 2.1 and so on. Ten built-in fonts are available for each book (Classic
+Serif, Clean Sans, Light Sans, Condensed, Medium Sans, Bold Display, Typewriter,
+Courier, Handwritten and Playful); pick one from the Font button or the book menu.
+
+Book animations: the cover turns in 3D when you open a book, the chapter list flies
+in one card after another, and chapter pages slide in and out with a page-turn
+style transition. Books are listed on Home, in Studio under My books, and in the
+Books screen. Everything is stored offline in the local database.
+
+### Browse Surfing
+A feature that connects your browser to your notes. In your browser, select text
+and tap Share, then choose **Ice Notes**. The text becomes a new note at once. You
+can also copy text in the browser, open Browse Surfing from Home, tap **Paste from
+clipboard** and then **Save to Notes**. The Browse Surfing screen also has an Open
+browser button that starts the browser installed on your phone. ICE NOTES has no
+internet permission, so it does not load web pages itself; it works with the phone's
+browser through Android Share and the clipboard.
 
 ### Free Write
 A hand-writing and drawing canvas with eight pens and an eraser: Pen, Fineliner,
@@ -112,8 +145,9 @@ switch; storage totals; export and restore backup; privacy and permission notes;
 about and app version.
 
 ### Navigation
-Five bottom tabs: Home, Notes, Folders, Tasks, Settings. The meeting notebook is
-reachable from Home and from the Notes toolbar. The FAB always creates a new note.
+Five bottom tabs: Home, Notes, Studio, Tasks, Settings. Folders open from the folder
+button in the Notes header or from Home. The meeting notebook is reachable from Home
+and from the Notes toolbar. The FAB always creates a new note.
 
 ---
 
@@ -142,11 +176,9 @@ raises the APK size from about 6 MB to about 83 MB.
 
 ## 3. The supplied icon
 
-`res/drawable/ic_launcher_foreground.xml` contains a vector trace of the supplied
-hand-drawn sketch: the ice cube with the "i" mark, the water ripples and the
-"ice Notes" lettering with its snow outline and icicles. The background is white.
-The same drawing is kept in `icon-source.svg`, and `icon-preview.png` shows how it
-looks with a rounded-square and a circle launcher mask.
+`res/drawable/ic_launcher_foreground.xml` contains the supplied image: a black
+serif capital "I" on a white page. The background is white. The same drawing is
+kept in `icon-source.svg`, and `icon-preview.png` shows the icon.
 
 The icon uses `mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, with a
 monochrome layer for Android 13 themed icons. Because the minimum Android version is
@@ -214,7 +246,7 @@ No internet permission is requested.
 
 ## 6. Database
 
-Room database `ive_notes.db`, version 2, schema exported to `app/schemas`.
+Room database `ive_notes.db`, version 4, schema exported to `app/schemas`.
 
 | Table | Important columns |
 | --- | --- |
@@ -227,12 +259,17 @@ Room database `ive_notes.db`, version 2, schema exported to `app/schemas`.
 | `board_items` | id, roomId, type (TEXT, IMAGE, EMOJI, SHAPE), x, y, rotation, scale, text, imagePath, shape, color, width, height |
 | `board_links` | id, roomId, fromId, toId, color |
 | `sketches` | id, title, path, createdAt, updatedAt |
+| `books` | id, title, author, font, accent, createdAt, updatedAt |
+| `book_chapters` | id, bookId, parentId (null for a chapter, set for a sub-chapter), title, content, position, createdAt, updatedAt |
+| `studio_files` | id, name, path, mime, size, addedAt |
 | `meetings` | id, title, participants, meetingDate, description, agenda, notes, transcript, audioPath, createdAt, updatedAt |
 | `recordings` | id, meetingId, title, path, durationMs, createdAt |
 
 Every schema change must increase `version` and add a `Migration` in
 `AppDatabase.kt`. Destructive fallback is deliberately not enabled, so an upgrade
-never wipes notes. Version 1→2 adds the `subtasks` table.
+never wipes notes. Version 1→2 adds the `subtasks` table, 2→3 adds Studio boards and
+sketches and removes task reminders, and 3→4 adds books, book chapters and Studio
+files.
 
 ---
 
@@ -242,6 +279,9 @@ never wipes notes. Version 1→2 adds the `subtasks` table.
 * Recordings: `files/recordings/meeting_<id>_<time>.m4a`
 * Offline speech model: copied once from `assets/model-en` to `files/speech-model-en`
 * Attachments: `files/attachments/`
+* Studio files: `files/studio_files/`
+* Studio board images: `files/board_images/`
+* Free Write drawings: `files/sketches/`
 * Shared exports: `cache/exports/`
 * Backups: wherever you save them through the system file picker
 
@@ -271,6 +311,12 @@ Audio and images can be shared separately from the share sheet.
   writing to public Downloads would need storage permission on those versions.
 * Task lists are stored as a list name on each task; there is no separate list
   management screen.
+* **Browse Surfing does not load web pages inside ICE NOTES.** The app has no
+  internet permission, so it uses the browser on your phone through Android Share
+  and the clipboard.
+* **Studio files open with another app on your phone.** ICE NOTES stores and lists
+  the file; PDF, Word and Excel files need a viewer app installed on the phone. If
+  no app can open a file, the app says so.
 * Backups do not embed audio or image files, by design, so backups stay small.
 
 ---
@@ -280,8 +326,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 5,
-  versionName 1.3.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 6,
+  versionName 1.4.0, minSdk 26, targetSdk 34, permissions as listed above.
 * No internet permission is present in the built APK.
 * The APK contains the Vosk native libraries and all 14 files of the bundled
   English model under `assets/model-en`.
@@ -308,3 +354,10 @@ manual checks below still need a real phone.
 12. Turn on airplane mode; notes, tasks, Studio, Free Write, recordings and Change into
     text still work.
 13. Restart the phone and confirm a future reminder still fires.
+14. Create a book, open the cover, add a chapter and a sub-chapter, write text,
+    change the font, close and reopen the book.
+15. Add a PDF, Word and Excel file in Studio; tap each to open it.
+16. In a browser select text and share it to Ice Notes; check the new note. Copy
+    text in the browser, open Browse Surfing, paste and save.
+17. Add a task due yesterday; check that it is not in Today, Upcoming, All or Home,
+    and that it is in Overdue.
