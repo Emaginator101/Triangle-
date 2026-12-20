@@ -5,7 +5,7 @@
 ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook.
 It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
-Browse Surfing web browser to load web pages.
+Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
 The launcher icon is your supplied image: the black serif capital "I" from the
 PrintableParadise.com letter I silhouette (Bookman Old Style Bold). The exact glyph
@@ -93,18 +93,32 @@ in one card after another, and chapter pages slide in and out with a page-turn
 style transition. Books are listed on Home, in Studio under My books, and in the
 Books screen. Everything is stored offline in the local database.
 
-### Browse Surfing
-A real web browser and your note on one split screen. Open Browse Surfing from Home.
-The top pane is a web browser with an address bar: type a web address or search
-words and tap **Go**. The bottom pane is a note. In landscape the two panes sit side
-by side; the **Top / bottom** button switches between stacked and side-by-side split.
+### Browse Surfing (in Home, in notes and in Studio rooms)
+A real web browser and a note on one split screen. The top pane is a web browser
+with an address bar: type a web address or search words and tap **Go**. The other
+pane is your note. In landscape the two panes sit side by side; the **Top / bottom**
+button switches between stacked and side-by-side split.
+
+There are three ways to open it:
+* **From Home:** the Browse Surfing card opens the browser with a new note. Tap
+  **Save to Notes** to create a note and open it in the note editor.
+* **From a note:** open or create a note, then tap **Browse** in the format bar.
+  The note is saved first. Selected text goes into that note. Tap **Add image to
+  note** to keep an image from the page as an attachment of that note. Tap **Save
+  to this note** to return to the note editor.
+* **From a Studio room:** open a room and tap **Browse** in the bottom toolbar.
+  Select text and tap **Add to room board** to put it on the board as a text card.
+  Tap **Add image to board**, pick an image on the page, and it is saved onto the
+  room board as an image card.
 
 To keep text from a web page:
 1. Open any web page in the browser pane.
 2. Long-press the words you want and drag the handles to select them.
-3. Tap **Add selected text**. The words go into the note pane. You can also copy
-   text and tap **Paste**, or type in the note.
-4. Tap **Save to Notes** to save the note and open it in the note editor.
+3. Tap **Add selected text**. The full selected text goes into the note pane. The
+   app remembers the last selection, so tapping the button does not lose the words.
+   You can also copy text and tap **Paste**, or type in the note.
+4. Tap **Save to Notes** (Home), **Save to this note** (note) or **Add text to room
+   board** (Studio room).
 
 The browser is Android's system WebView (JavaScript and local storage on, zoom on,
 http and https pages). It needs an internet connection, so ICE NOTES requests the
@@ -180,15 +194,16 @@ and from the Notes toolbar. The FAB always creates a new note.
 | Recording to text | Vosk 0.3.47 offline engine + bundled English model (`assets/model-en`) |
 | Live dictation | Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE` |
 | Sharing | Android Sharesheet and FileProvider |
-| Browse Surfing browser | Android system WebView (split-screen browser + note pane) |
+| Browse Surfing browser | Android system WebView (split-screen browser + note pane, also in notes and Studio rooms) |
 | Min SDK | 26 (Android 8.0) |
 | Target / compile SDK | 34 (Android 14) |
 | Build | Gradle 8.6, Android Gradle Plugin 8.3.2, KSP |
 
 No analytics, advertising, tracking, cloud service or third-party network library is
 present. The only network use is the system WebView loading web pages in Browse
-Surfing. The offline speech engine and its English model are packaged inside the
-APK, which raises the APK size from about 6 MB to about 83 MB.
+Surfing, plus the download of an image only when the user picks it from a page. The
+offline speech engine and its English model are packaged inside the APK, which
+raises the APK size from about 6 MB to about 83 MB.
 
 ---
 
@@ -255,7 +270,7 @@ with your own release key.
 
 | Permission | Reason |
 | --- | --- |
-| `INTERNET` | Browse Surfing web browser only; loads web pages you open |
+| `INTERNET` | Browse Surfing web browser only; loads web pages you open and images you pick |
 | `RECORD_AUDIO` | Meeting recording and dictation, only after you press the button |
 | `POST_NOTIFICATIONS` | Reminders and the visible recording indicator |
 | `SCHEDULE_EXACT_ALARM` | On-time reminders. A normal alarm is used if denied |
@@ -264,7 +279,7 @@ with your own release key.
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | Recording keeps running with a visible notification |
 
 No location, camera, contacts or storage permission is requested. INTERNET is used
-only by the Browse Surfing browser pane.
+only by the Browse Surfing browser pane (also inside notes and Studio rooms).
 
 ---
 
@@ -340,6 +355,10 @@ Audio and images can be shared separately from the share sheet.
   WebView is up to date. Notes, books, tasks, Studio and recordings still work fully
   offline. Selected text is read from the page's text selection; text inside images
   or canvas drawings on a page cannot be selected.
+* **Image capture lists images on the page.** Tap Add image to note or Add image to
+  board, pick an image from the list, and the app downloads it. Some sites block
+  downloads or use unusual image formats; the app then says the image could not be
+  downloaded. SVG images are not supported on the board.
 * **Studio files need a viewer app on the phone.** ICE NOTES stores the file and hands
   it to another app to open. If the phone has no PDF, Word or Excel viewer, the app
   says that no app can open the file.
@@ -355,8 +374,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 7,
-  versionName 1.5.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 8,
+  versionName 1.6.0, minSdk 26, targetSdk 34, permissions as listed above.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -391,7 +410,15 @@ manual checks below still need a real phone.
     (.docx, .xlsx, .csv). Check that each file appears and opens with a viewer app.
 16. Open Browse Surfing, type a web address and tap Go; confirm the page loads in
     the browser pane. Long-press words, select them, tap Add selected text, then Save
-    to Notes. Rotate the phone and check side-by-side split; tap the split button.
-    Also select text in another browser and share it to Ice Notes.
+    to Notes. Open the saved note and check that the full selected text is in the body,
+    not only the title. Rotate the phone and check side-by-side split; tap the split
+    button. Also select text in another browser and share it to Ice Notes.
 17. Add a task due yesterday; check that it is not in Today, Upcoming, All or Home,
     and that it is in Overdue.
+18. Open a note (or create a new one), tap Browse in the format bar, select text on a
+    page and tap Add selected text, then Save to this note. Reopen the note and check
+    the text. Tap Browse again, tap Add image to note, pick an image, and check that it
+    appears in the note's attachments.
+19. Open a Studio room, tap Browse, select text and tap Add text to room board; check
+    that a text card appears on the board. Tap Browse again, tap Add image to board,
+    pick an image, press Back and check that an image card appears on the board.
