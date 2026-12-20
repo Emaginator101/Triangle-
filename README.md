@@ -16,9 +16,11 @@ background. The traced drawing is in `icon-source.svg` and
 ## 1. What is inside
 
 ### Home dashboard
-Greeting and date, search entry, quick actions (note, task, meeting), recent notes,
-favourites, folders, upcoming tasks, upcoming reminders, meeting notebook shortcut
-and recent meetings. Five-item bottom navigation, floating action button for a new note.
+Greeting and date, search entry, quick actions (note, task, meeting, Studio, Free
+Write), recent notes, favourites, folders, upcoming tasks, upcoming reminders, meeting
+notebook shortcut and recent meetings. Floating glass five-item bottom navigation
+(Home, Notes, Studio, Tasks, Settings), floating action button for a new note.
+Folders open from the folder button in the Notes header or from Home.
 
 ### Notes
 Create, edit, auto-save, delete, restore from trash, duplicate, pin, favourite,
@@ -38,20 +40,43 @@ note counts, search and moving notes (one note or many). Seven default folders a
 created on first launch: Personal, Work, Study, Ideas, Meetings, Important, Archive.
 
 ### Tasks
-Title, description, priority (low, medium, high), due date and time, reminder,
-list name, subtasks with their own checkboxes and five sections: Today, Upcoming,
-Overdue, Completed, All. A progress bar shows completed work. Meeting action items
-are tasks linked to the meeting.
+Title, description, priority (low, medium, high), due date and time, list name,
+subtasks with their own checkboxes and five sections: Today, Upcoming, Overdue,
+Completed, All. A progress bar shows completed work. Meeting action items are tasks
+linked to the meeting. Tasks have no reminder feature: the reminder field was removed
+from the to-do editor on request, and old task reminders are cleared on upgrade.
 
-When a task reminder fires, the notification has two buttons: **Mark done** (the task
-is completed and its later reminders are cancelled) and **Snooze 10 min**.
+### Studio
+A tab for visual thinking. Studio has **rooms**: each room is an endless board (no
+edges, pan with one finger on empty space, pinch to zoom, a dot grid shows motion).
+Inside a room you can add:
+* **Images** from the phone gallery, copied into app storage.
+* **Text cards** with a note about the image; double-tap a card to edit it.
+* **Emoji** from a set of 32, such as smileys, stars, fire, rocket and ice.
+* **Shapes**: arrow, 3D cube, circle, rectangle, triangle, star, diamond and heart.
+
+Tap anything to select it. Drag the round handle above it to rotate it (snaps to 15°
+steps near the snap points). Drag the corner handle to resize it. Things can be moved
+anywhere on the endless board. Tap **Connect**, then tap two things to draw a link
+line with an arrowhead between them; tap the same pair again to remove the link.
+Deleting a thing also removes its links. Rooms can be created, renamed and deleted;
+everything is stored in the local Room database. There is no limit on rooms, things
+or links.
+
+### Free Write
+A hand-writing and drawing canvas with eight pens and an eraser: Pen, Fineliner,
+Pencil, Marker, Highlighter, Calligraphy, Neon and Crayon, plus nine ink colours and a
+size slider. Strokes follow a finger or stylus. Undo and redo cover every stroke, and
+Clear starts a fresh page. Done pages are saved as PNG files on the phone and listed
+under My free writes in Studio, where they can be reopened, renamed or deleted.
+Free Write works fully offline.
 
 ### Reminders
-Real Android alarms and notifications for notes, tasks and meetings. Date and time
-picker, repeat daily, weekly or monthly, snooze for 10 minutes from the notification,
-dismiss, delete and automatic re-scheduling after a reboot, app update or time change.
-If the system restricts exact alarms, a normal alarm is used instead so a reminder is
-delayed, not lost.
+Real Android alarms and notifications for notes and meetings. Date and time picker,
+snooze for 10 minutes from the notification, dismiss, delete and automatic
+re-scheduling after a reboot, app update or time change. If the system restricts
+exact alarms, a normal alarm is used instead so a reminder is delayed, not lost.
+Task reminders were removed from the to-do list.
 
 ### Meeting notebook
 Meeting title, date, participants, description and agenda. Microphone recording with
@@ -198,6 +223,10 @@ Room database `ive_notes.db`, version 2, schema exported to `app/schemas`.
 | `tasks` | id, title, description, priority (1–3), dueDate, isCompleted, completedAt, reminderTime, folderId, listName, meetingId, createdAt, isTrashed |
 | `subtasks` | id, taskId, title, isDone |
 | `reminders` | id, title, body, noteId, taskId, meetingId, reminderTime, repeatType, isEnabled |
+| `board_rooms` | id, name, createdAt, updatedAt |
+| `board_items` | id, roomId, type (TEXT, IMAGE, EMOJI, SHAPE), x, y, rotation, scale, text, imagePath, shape, color, width, height |
+| `board_links` | id, roomId, fromId, toId, color |
+| `sketches` | id, title, path, createdAt, updatedAt |
 | `meetings` | id, title, participants, meetingDate, description, agenda, notes, transcript, audioPath, createdAt, updatedAt |
 | `recordings` | id, meetingId, title, path, durationMs, createdAt |
 
@@ -251,8 +280,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 4,
-  versionName 1.2.1, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 5,
+  versionName 1.3.0, minSdk 26, targetSdk 34, permissions as listed above.
 * No internet permission is present in the built APK.
 * The APK contains the Vosk native libraries and all 14 files of the bundled
   English model under `assets/model-en`.
@@ -264,13 +293,18 @@ manual checks below still need a real phone.
 ### Manual check list
 1. Create and edit a note, close the app, reopen it — the note is still there.
 2. Create a folder, rename it, move a note into it.
-3. Create a task with a subtask and a reminder; complete it.
-4. Wait for a reminder; test Snooze in the notification.
-5. Record a meeting, pause, resume, stop, play it back.
-6. On the saved recording tap Change into text; confirm text appears in the transcript
+3. Create a task with a subtitle; check that the task editor has no reminder field.
+4. Open Studio, create a room; add an image, text, emoji, arrow and cube; drag,
+   rotate and resize them; connect two things; close and reopen the room.
+5. Open Free Write; try each brush, colour and size; undo, redo; save; reopen it
+   from My free writes in Studio.
+6. Add a note reminder; wait for it; test Snooze in the notification.
+7. Record a meeting, pause, resume, stop, play it back.
+8. On the saved recording tap Change into text; confirm text appears in the transcript
    while the phone is in airplane mode.
-7. Export a note as TXT and PDF; share it.
-8. Export a backup, delete a note, restore the backup.
-9. Switch light, dark and system themes.
-10. Turn on airplane mode; notes, tasks, recordings and Change into text still work.
-11. Restart the phone and confirm a future reminder still fires.
+9. Export a note as TXT and PDF; share it.
+10. Export a backup, delete a note, restore the backup.
+11. Switch light, dark and system themes.
+12. Turn on airplane mode; notes, tasks, Studio, Free Write, recordings and Change into
+    text still work.
+13. Restart the phone and confirm a future reminder still fires.
