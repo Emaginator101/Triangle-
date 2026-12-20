@@ -3,12 +3,15 @@
 **Your Thoughts. Your Space.**
 
 ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook.
-It uses no account, no cloud database, no AI service and no internet permission.
-All personal data stays in the app's private storage on the phone.
+It uses no account, no cloud database and no AI service. All personal data stays
+in the app's private storage on the phone. Internet access is used only by the
+Browse Surfing web browser to load web pages.
 
-The launcher icon is your supplied image: a black serif capital "I" on a white
-page. It is stored in `icon-source.svg` and
-`res/drawable/ic_launcher_foreground.xml`.
+The launcher icon is your supplied image: the black serif capital "I" from the
+PrintableParadise.com letter I silhouette (Bookman Old Style Bold). The exact glyph
+outline was taken from that reference and is stored in `icon-source.svg`,
+`res/drawable/ic_launcher_foreground.xml` and PNG launcher icons for every screen
+density.
 
 ---
 
@@ -66,12 +69,15 @@ everything is stored in the local Room database. There is no limit on rooms, thi
 or links.
 
 Studio also keeps **My books** (open any book from Studio, or start a new one) and
-**Files**. Tap **+ Add file** to keep PDF, Word (.doc, .docx), Excel (.xls, .xlsx,
-CSV), PowerPoint, text, images, audio, video, archives and any other file format.
-The file is copied into the app's private storage and shown with a type badge, its
-kind, size and date. Tap a file to open it with an app on your phone; long-press to
-open, share or remove it from Studio. The original file in your Downloads or other
-folder is not changed.
+**Files**. Tap **+ Add file** and pick the file kind: Any file, PDF document, Word
+document (.doc, .docx), Excel spreadsheet (.xls, .xlsx, .csv), PowerPoint slides,
+Text file or Image. The phone's file picker opens in Downloads, and you can browse to
+any folder. The chosen file is copied into the app's private storage and shown with a
+type badge, its kind, size and date. Tap a file to open it with an app on your phone;
+long-press to open, share or remove it from Studio. The original file in your
+Downloads or other folder is not changed. If the phone reports a generic file type,
+ICE NOTES finds the type from the file extension (.pdf, .docx, .xlsx and so on) so
+the correct viewer app opens.
 
 ### Books
 A full book writer. Create as many books as you like, each with its own title,
@@ -88,13 +94,23 @@ style transition. Books are listed on Home, in Studio under My books, and in the
 Books screen. Everything is stored offline in the local database.
 
 ### Browse Surfing
-A feature that connects your browser to your notes. In your browser, select text
-and tap Share, then choose **Ice Notes**. The text becomes a new note at once. You
-can also copy text in the browser, open Browse Surfing from Home, tap **Paste from
-clipboard** and then **Save to Notes**. The Browse Surfing screen also has an Open
-browser button that starts the browser installed on your phone. ICE NOTES has no
-internet permission, so it does not load web pages itself; it works with the phone's
-browser through Android Share and the clipboard.
+A real web browser and your note on one split screen. Open Browse Surfing from Home.
+The top pane is a web browser with an address bar: type a web address or search
+words and tap **Go**. The bottom pane is a note. In landscape the two panes sit side
+by side; the **Top / bottom** button switches between stacked and side-by-side split.
+
+To keep text from a web page:
+1. Open any web page in the browser pane.
+2. Long-press the words you want and drag the handles to select them.
+3. Tap **Add selected text**. The words go into the note pane. You can also copy
+   text and tap **Paste**, or type in the note.
+4. Tap **Save to Notes** to save the note and open it in the note editor.
+
+The browser is Android's system WebView (JavaScript and local storage on, zoom on,
+http and https pages). It needs an internet connection, so ICE NOTES requests the
+INTERNET permission for this feature only. Old links that use another app are handed
+to the phone. Android Share and text selection **Share → Ice Notes** still work as
+before.
 
 ### Free Write
 A hand-writing and drawing canvas with eight pens and an eraser: Pen, Fineliner,
@@ -164,25 +180,30 @@ and from the Notes toolbar. The FAB always creates a new note.
 | Recording to text | Vosk 0.3.47 offline engine + bundled English model (`assets/model-en`) |
 | Live dictation | Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE` |
 | Sharing | Android Sharesheet and FileProvider |
+| Browse Surfing browser | Android system WebView (split-screen browser + note pane) |
 | Min SDK | 26 (Android 8.0) |
 | Target / compile SDK | 34 (Android 14) |
 | Build | Gradle 8.6, Android Gradle Plugin 8.3.2, KSP |
 
-No analytics, advertising, tracking, cloud service or network dependency is present.
-The offline speech engine and its English model are packaged inside the APK, which
-raises the APK size from about 6 MB to about 83 MB.
+No analytics, advertising, tracking, cloud service or third-party network library is
+present. The only network use is the system WebView loading web pages in Browse
+Surfing. The offline speech engine and its English model are packaged inside the
+APK, which raises the APK size from about 6 MB to about 83 MB.
 
 ---
 
 ## 3. The supplied icon
 
-`res/drawable/ic_launcher_foreground.xml` contains the supplied image: a black
-serif capital "I" on a white page. The background is white. The same drawing is
-kept in `icon-source.svg`, and `icon-preview.png` shows the icon.
+`res/drawable/ic_launcher_foreground.xml` contains the supplied image: the letter
+"I" in Bookman Old Style Bold, black on a white page. The glyph outline was extracted
+from the exact PrintableParadise.com letter I silhouette (the earlier drawing had
+an off-centre stem and read like another letter; this one is symmetric and centred).
+The same shape is kept in `icon-source.svg`, and `icon-preview.png` shows the icon.
 
-The icon uses `mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`, with a
-monochrome layer for Android 13 themed icons. Because the minimum Android version is
-26, adaptive icons cover every supported device.
+In addition to the adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml` and
+`ic_launcher_round.xml`, with a monochrome layer for Android 13 themed icons), ready
+PNG launcher icons are included for mdpi, hdpi, xhdpi, xxhdpi and xxxhdpi, so every
+launcher shows the same letter "I".
 
 ![ICE NOTES icon](icon-preview.png)
 
@@ -225,7 +246,8 @@ adb install -r ICE-NOTES-debug.apk
 ```
 
 This APK is signed with the standard Android debug key. It installs on a real phone
-and runs offline. To publish on Play, sign with your own release key.
+and works offline except the Browse Surfing web browser. To publish on Play, sign
+with your own release key.
 
 ---
 
@@ -233,6 +255,7 @@ and runs offline. To publish on Play, sign with your own release key.
 
 | Permission | Reason |
 | --- | --- |
+| `INTERNET` | Browse Surfing web browser only; loads web pages you open |
 | `RECORD_AUDIO` | Meeting recording and dictation, only after you press the button |
 | `POST_NOTIFICATIONS` | Reminders and the visible recording indicator |
 | `SCHEDULE_EXACT_ALARM` | On-time reminders. A normal alarm is used if denied |
@@ -240,7 +263,8 @@ and runs offline. To publish on Play, sign with your own release key.
 | `VIBRATE`, `WAKE_LOCK` | Reminder vibration and alarm delivery |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | Recording keeps running with a visible notification |
 
-No internet permission is requested.
+No location, camera, contacts or storage permission is requested. INTERNET is used
+only by the Browse Surfing browser pane.
 
 ---
 
@@ -311,9 +335,14 @@ Audio and images can be shared separately from the share sheet.
   writing to public Downloads would need storage permission on those versions.
 * Task lists are stored as a list name on each task; there is no separate list
   management screen.
-* **Browse Surfing does not load web pages inside ICE NOTES.** The app has no
-  internet permission, so it uses the browser on your phone through Android Share
-  and the clipboard.
+* **Browse Surfing needs internet for web pages.** The browser pane uses Android's
+  system WebView. Pages load only when the phone has a connection and the phone's
+  WebView is up to date. Notes, books, tasks, Studio and recordings still work fully
+  offline. Selected text is read from the page's text selection; text inside images
+  or canvas drawings on a page cannot be selected.
+* **Studio files need a viewer app on the phone.** ICE NOTES stores the file and hands
+  it to another app to open. If the phone has no PDF, Word or Excel viewer, the app
+  says that no app can open the file.
 * **Studio files open with another app on your phone.** ICE NOTES stores and lists
   the file; PDF, Word and Excel files need a viewer app installed on the phone. If
   no app can open a file, the app says so.
@@ -326,9 +355,11 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 6,
-  versionName 1.4.0, minSdk 26, targetSdk 34, permissions as listed above.
-* No internet permission is present in the built APK.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 7,
+  versionName 1.5.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
+  location, camera or contacts permission is present.
+* The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
 * The APK contains the Vosk native libraries and all 14 files of the bundled
   English model under `assets/model-en`.
 
@@ -356,8 +387,11 @@ manual checks below still need a real phone.
 13. Restart the phone and confirm a future reminder still fires.
 14. Create a book, open the cover, add a chapter and a sub-chapter, write text,
     change the font, close and reopen the book.
-15. Add a PDF, Word and Excel file in Studio; tap each to open it.
-16. In a browser select text and share it to Ice Notes; check the new note. Copy
-    text in the browser, open Browse Surfing, paste and save.
+15. In Studio tap + Add file → PDF document, pick a PDF; repeat with Word and Excel
+    (.docx, .xlsx, .csv). Check that each file appears and opens with a viewer app.
+16. Open Browse Surfing, type a web address and tap Go; confirm the page loads in
+    the browser pane. Long-press words, select them, tap Add selected text, then Save
+    to Notes. Rotate the phone and check side-by-side split; tap the split button.
+    Also select text in another browser and share it to Ice Notes.
 17. Add a task due yesterday; check that it is not in Today, Upcoming, All or Home,
     and that it is in Overdue.
