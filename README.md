@@ -7,6 +7,43 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## Master upgrade in 2.0.0
+
+New in 2.0.0 (database version 5, no data loss on upgrade):
+
+* **Notes**: labels/tags with a label filter, grid or list view, word and character
+  count, H3 headings, text colour and highlight, quote/code/table/divider blocks as
+  text, undo/redo, find in note, note links with backlinks, related-by-label notes
+  and a graph view. `[[Note title]]` text marks a link.
+* **Folders**: subfolders with a parent picker (no circular moves), descriptions,
+  expand/collapse tree, breadcrumb in a folder, and safe delete choices (keep notes,
+  move notes to trash, or cancel).
+* **Tasks**: repeating tasks (daily, weekly, monthly), link a task to a note, and a
+  month calendar with tasks, reminders and notes created per day plus add-task-on-day.
+* **Journal**: private daily journal entries with date, title, rich text and labels,
+  with search. Available from Home.
+* **Templates**: built-in templates (study, chapter, meeting, daily journal, weekly,
+  project, reading, checklist, blank) plus your own saved templates. Use a template
+  from the note menu, save a note as a template, and delete templates in Settings.
+* **My Websites**: save websites with title, URL, description, category, labels and
+  favourite; search, edit, delete and open in the phone browser. Available from Home.
+* **Global search**: now also covers labels, files, websites and journal entries,
+  with recent searches stored on the phone and a Clear button.
+* **Privacy**: optional local PIN app lock (asked each time the app starts), reminder
+  text hidden in notifications by default, and Clear all local data in Settings.
+* **Backup and restore**: now also includes note labels, subfolders, task recurrence
+  and note links, journal, templates, websites, books, Studio rooms/items, drawings
+  and Studio file records.
+
+Still not built (honest list): inline device images inside the note body (files are
+attachments), real spreadsheet-style tables (tables and code blocks are formatted
+text), document camera scanning/OCR, voice notes attached to notes, drag-and-drop
+folder moves, accent colour/density/reduced-animation settings, and task reminders
+(removed earlier by request; overdue tasks show in the Overdue tab). The app lock
+asks for the PIN when the app starts, not every time it comes back from the background.
+
+---
+
 The launcher icon is your supplied image: the black serif capital "I" from the
 PrintableParadise.com letter I silhouette (Bookman Old Style Bold). The exact glyph
 outline was taken from that reference and is stored in `icon-source.svg`,
@@ -19,7 +56,7 @@ density.
 
 ### Home dashboard
 Greeting and date, search entry, quick actions (note, task, meeting, Studio, Free
-Write, Books), recent notes, favourites, folders, upcoming tasks,
+Write, Books, Journal, My Websites), recent notes, favourites, folders, upcoming tasks,
 upcoming reminders, meeting notebook shortcut and recent meetings. Floating glass five-item bottom navigation
 (Home, Notes, Studio, Tasks, Settings), floating action button for a new note.
 Folders open from the folder button in the Notes header or from Home.
@@ -171,10 +208,12 @@ JSON backup. Files can be saved to `Downloads/ICE Notes` on Android 10+, or to t
 app's external Downloads folder on Android 8–9. Backup and restore are in Settings.
 
 ### Settings
-Light, dark and system theme; default note colour; default sorting; notification
-switch; exact-alarm help; battery-optimisation shortcut; high-quality recording
-switch; storage totals; export and restore backup; privacy and permission notes;
-about and app version.
+Light, dark and system theme; default note colour; default notes view (grid/list);
+default sorting; notification switch; "Show reminder text in notifications" (off by
+default); exact-alarm help; battery-optimisation shortcut; high-quality recording
+switch; storage totals; export and restore backup; note templates; clear all local
+data; app lock PIN; linked notes and graph; privacy and permission notes; about and
+app version. Every row changes real app behaviour.
 
 ### Navigation
 Five bottom tabs: Home, Notes, Studio, Tasks, Settings. Folders open from the folder
@@ -287,7 +326,10 @@ only by the Browse Surfing browser pane (also inside notes and Studio rooms).
 
 ## 6. Database
 
-Room database `ive_notes.db`, version 4, schema exported to `app/schemas`.
+Room database `ive_notes.db`, version 5, schema exported to `app/schemas`.
+Note labels live in `notes.tags`; subfolders use `folders.parentId` and
+`folders.description`; tasks add `recurrence` and `noteId`. New tables:
+`journal_entries`, `templates`, `bookmarks`, `note_links`.
 
 | Table | Important columns |
 | --- | --- |
@@ -309,8 +351,11 @@ Room database `ive_notes.db`, version 4, schema exported to `app/schemas`.
 Every schema change must increase `version` and add a `Migration` in
 `AppDatabase.kt`. Destructive fallback is deliberately not enabled, so an upgrade
 never wipes notes. Version 1→2 adds the `subtasks` table, 2→3 adds Studio boards and
-sketches and removes task reminders, and 3→4 adds books, book chapters and Studio
-files.
+sketches and removes task reminders, 3→4 adds books, book chapters and Studio
+files, and 4→5 adds note tags, subfolders, task recurrence/note link, journal,
+templates, bookmarks and note links with safe `ALTER TABLE ... DEFAULT` statements.
+The 4→5 migration was tested on a copy of the old schema in SQLite: old rows keep
+their data with safe defaults.
 
 ---
 
@@ -376,7 +421,14 @@ Audio and images can be shared separately from the share sheet.
 * **Studio files open with another app on your phone.** ICE NOTES stores and lists
   the file; PDF, Word and Excel files need a viewer app installed on the phone. If
   no app can open a file, the app says so.
-* Backups do not embed audio or image files, by design, so backups stay small.
+* Backups do not embed audio, image or attachment files, by design, so backups stay
+  small. File paths are kept and a missing file is reported as a warning on restore.
+  Restored Studio board links are not recreated, and book sub-chapters are restored
+  as top-level chapters.
+* Tables, code blocks and quotes are stored as formatted text lines, not as live
+  spreadsheet cells or syntax-highlighted code.
+* The app lock is a local PIN asked when the app starts. It is an extra privacy
+  layer, not a replacement for your phone lock screen.
 
 ---
 
@@ -385,8 +437,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 9,
-  versionName 1.7.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 10,
+  versionName 2.0.0, minSdk 26, targetSdk 34, permissions as listed above.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -437,3 +489,25 @@ manual checks below still need a real phone.
     purple palette, readable buttons, chips, links and bottom navigation in both.
 22. Check that Home no longer has the Browse Surfing card, and that Browse opens
     only from a note format bar and from a Studio room toolbar.
+
+### Manual checks for 2.0.0
+23. Open Notes, create a note, add labels, colour and highlight text, use H3, Quote,
+    Code, Table and Divider, undo and redo, use Find, then close and reopen the note.
+    Check that formatting, labels and word count are correct.
+24. Open a folder menu, create a subfolder inside a folder, check the tree arrow and
+    breadcrumb, and delete a folder with the Keep notes choice.
+25. Create a task that repeats every day with a due date today; tick it done and
+    check that a new copy appears for tomorrow. Open the calendar from Tasks, tap a
+    day and check its tasks, reminders and notes.
+26. Open Journal from Home, write an entry with labels, close and reopen it.
+27. Open My Websites from Home, save a site, favourite it, search it, then tap it.
+28. Open a note menu, link it to another note, check Linked notes and backlinks and
+    open Graph view; tap a node.
+29. In a note menu choose Use a template and Save as template. Check Note templates
+    in Settings lists both built-in and saved templates.
+30. Search for a label, a website, a journal word and a Studio file name. Check that
+    recent searches appear when the search field is empty and Clear removes them.
+31. In Settings turn on App lock with a 4-digit PIN; close and reopen the app and
+    check the PIN screen. Check Clear all local data only on a test device.
+32. Export a backup, change some data, then restore the backup and check notes with
+    labels, subfolders, tasks, journal, websites, books and Studio rooms.
