@@ -19,7 +19,7 @@ density.
 
 ### Home dashboard
 Greeting and date, search entry, quick actions (note, task, meeting, Studio, Free
-Write, Books, Browse Surfing), recent notes, favourites, folders, upcoming tasks,
+Write, Books), recent notes, favourites, folders, upcoming tasks,
 upcoming reminders, meeting notebook shortcut and recent meetings. Floating glass five-item bottom navigation
 (Home, Notes, Studio, Tasks, Settings), floating action button for a new note.
 Folders open from the folder button in the Notes header or from Home.
@@ -56,6 +56,10 @@ A tab for visual thinking. Studio has **rooms**: each room is an endless board (
 edges, pan with one finger on empty space, pinch to zoom, a dot grid shows motion).
 Inside a room you can add:
 * **Images** from the phone gallery, copied into app storage.
+* **Files**: Word documents, PDFs, Excel, PowerPoint, text and any other file kind.
+  The file is copied into app storage and shown as a card with its file type and
+  name. Double-tap the card to open it with an app on the phone. Deleting the card
+  also deletes the copied file from room storage.
 * **Text cards** with a note about the image; double-tap a card to edit it.
 * **Emoji** from a set of 32, such as smileys, stars, fire, rocket and ice.
 * **Shapes**: arrow, 3D cube, circle, rectangle, triangle, star, diamond and heart.
@@ -93,15 +97,14 @@ in one card after another, and chapter pages slide in and out with a page-turn
 style transition. Books are listed on Home, in Studio under My books, and in the
 Books screen. Everything is stored offline in the local database.
 
-### Browse Surfing (in Home, in notes and in Studio rooms)
+### Browse Surfing (only in notes and Studio rooms)
 A real web browser and a note on one split screen. The top pane is a web browser
 with an address bar: type a web address or search words and tap **Go**. The other
 pane is your note. In landscape the two panes sit side by side; the **Top / bottom**
-button switches between stacked and side-by-side split.
+button switches between stacked and side-by-side split. Browse Surfing is not on
+the Home screen; it opens only from a note or from a Studio room.
 
-There are three ways to open it:
-* **From Home:** the Browse Surfing card opens the browser with a new note. Tap
-  **Save to Notes** to create a note and open it in the note editor.
+There are two ways to open it:
 * **From a note:** open or create a note, then tap **Browse** in the format bar.
   The note is saved first. Selected text goes into that note. Tap **Add image to
   note** to keep an image from the page as an attachment of that note. Tap **Save
@@ -117,8 +120,7 @@ To keep text from a web page:
 3. Tap **Add selected text**. The full selected text goes into the note pane. The
    app remembers the last selection, so tapping the button does not lose the words.
    You can also copy text and tap **Paste**, or type in the note.
-4. Tap **Save to Notes** (Home), **Save to this note** (note) or **Add text to room
-   board** (Studio room).
+4. Tap **Save to this note** (note) or **Add text to room board** (Studio room).
 
 The browser is Android's system WebView (JavaScript and local storage on, zoom on,
 http and https pages). It needs an internet connection, so ICE NOTES requests the
@@ -295,7 +297,7 @@ Room database `ive_notes.db`, version 4, schema exported to `app/schemas`.
 | `subtasks` | id, taskId, title, isDone |
 | `reminders` | id, title, body, noteId, taskId, meetingId, reminderTime, repeatType, isEnabled |
 | `board_rooms` | id, name, createdAt, updatedAt |
-| `board_items` | id, roomId, type (TEXT, IMAGE, EMOJI, SHAPE), x, y, rotation, scale, text, imagePath, shape, color, width, height |
+| `board_items` | id, roomId, type (TEXT, IMAGE, FILE, EMOJI, SHAPE), x, y, rotation, scale, text, imagePath, shape, color, width, height |
 | `board_links` | id, roomId, fromId, toId, color |
 | `sketches` | id, title, path, createdAt, updatedAt |
 | `books` | id, title, author, font, accent, createdAt, updatedAt |
@@ -312,6 +314,14 @@ files.
 
 ---
 
+### Theme palette (1.7.0)
+The theme uses the high-contrast card from your colour image: dark teal `#0B2026`,
+sage `#9FB0AD`, steel blue `#7A9DB1` and muted purple `#9681AC`. Light theme uses
+sage as the background with dark teal text (about 7.4:1 contrast). Dark theme uses
+dark teal as the background with sage and near-white text. Steel blue and sage are
+the accent colours. Text links use a darker steel teal (`accent_text`) in light
+theme so small text stays readable.
+
 ## 7. Files and storage
 
 * Database: `databases/ive_notes.db`
@@ -320,6 +330,7 @@ files.
 * Attachments: `files/attachments/`
 * Studio files: `files/studio_files/`
 * Studio board images: `files/board_images/`
+* Studio room files: `files/board_files/`
 * Free Write drawings: `files/sketches/`
 * Shared exports: `cache/exports/`
 * Backups: wherever you save them through the system file picker
@@ -374,8 +385,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 8,
-  versionName 1.6.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 9,
+  versionName 1.7.0, minSdk 26, targetSdk 34, permissions as listed above.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -408,11 +419,8 @@ manual checks below still need a real phone.
     change the font, close and reopen the book.
 15. In Studio tap + Add file → PDF document, pick a PDF; repeat with Word and Excel
     (.docx, .xlsx, .csv). Check that each file appears and opens with a viewer app.
-16. Open Browse Surfing, type a web address and tap Go; confirm the page loads in
-    the browser pane. Long-press words, select them, tap Add selected text, then Save
-    to Notes. Open the saved note and check that the full selected text is in the body,
-    not only the title. Rotate the phone and check side-by-side split; tap the split
-    button. Also select text in another browser and share it to Ice Notes.
+16. Check that Home has no Browse Surfing card. Open any browser link with Share →
+    Ice Notes; the full shared text goes into a new note body, not only the title.
 17. Add a task due yesterday; check that it is not in Today, Upcoming, All or Home,
     and that it is in Overdue.
 18. Open a note (or create a new one), tap Browse in the format bar, select text on a
@@ -422,3 +430,10 @@ manual checks below still need a real phone.
 19. Open a Studio room, tap Browse, select text and tap Add text to room board; check
     that a text card appears on the board. Tap Browse again, tap Add image to board,
     pick an image, press Back and check that an image card appears on the board.
+20. In a Studio room tap File, pick a PDF, a Word .docx and one more file kind. Check
+    that each file appears as a card with its type badge and name, double-tap each
+    card to open it, drag it, and delete one card to confirm its copied file is gone.
+21. Switch light, dark and system themes. Check the sage, dark teal, steel blue and
+    purple palette, readable buttons, chips, links and bottom navigation in both.
+22. Check that Home no longer has the Browse Surfing card, and that Browse opens
+    only from a note format bar and from a Studio room toolbar.
