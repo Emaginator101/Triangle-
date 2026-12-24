@@ -7,6 +7,39 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## New in 2.1.0
+
+* **Meeting notes — Change into text in many languages.** Tap Change into text on a
+  recording and pick a language. English is built into the app and works with no
+  internet. Other languages (Hindi, Gujarati, Telugu, English (India), Spanish,
+  French, German, Italian, Portuguese, Dutch, Russian, Ukrainian, Polish, Czech,
+  Turkish, Arabic, Persian, Chinese, Japanese, Korean, Vietnamese, Catalan, Kazakh,
+  Uzbek, Kyrgyz, Georgian, Tajik, Esperanto) download once from the Vosk model list,
+  stay in the app's private storage, and then work offline. The app asks before a
+  download and shows progress and clear errors. Transcript blocks show the language.
+* **Tasks — new Week and Month views.** The Tasks tab has List, Week and Month
+  buttons. Week shows a Monday-to-Sunday strip with dots for busy days and a card
+  for each day with its tasks and "+ Add task". Month shows a month grid with task
+  counts and a day agenda. Tap a day to select it, tick a task to finish it, tap a
+  task title to edit it. Task cards now have a priority colour stripe and a red
+  outline for overdue tasks, a gold outline for tasks due today.
+* **Books.** The cover now opens like a real hard cover around the left spine (3D
+  turn), the chapters rise in one by one, and "Close book (show cover)" in the book
+  menu turns the cover back. Chapters give a small press animation. Book cards in
+  lists show a spine shadow, and tapping a book card turns its mini cover before it
+  opens. The cover shows total word count.
+* **Back now returns to Home.** In Studio, Notes, Tasks or Settings, the phone Back
+  gesture or button returns to Home first; a second Back leaves the app. This also
+  covers opening Studio from a Home quick action.
+* **Simpler Home.** The Home screen now has one clean Quick actions grid (New note,
+  New task, Meeting, Studio, Books, Journal, Websites, Free write) instead of many
+  large cards and repeated sections. Then Upcoming tasks, Recent notes, Folders and
+  Meetings. Each section has a See all link.
+* **Simpler task cards** and a new view switch. No new permissions were added
+  (internet was already used by Browse Surfing).
+
+---
+
 ## Master upgrade in 2.0.0
 
 New in 2.0.0 (database version 5, no data loss on upgrade):
@@ -55,9 +88,9 @@ density.
 ## 1. What is inside
 
 ### Home dashboard
-Greeting and date, search entry, quick actions (note, task, meeting, Studio, Free
-Write, Books, Journal, My Websites), recent notes, favourites, folders, upcoming tasks,
-upcoming reminders, meeting notebook shortcut and recent meetings. Floating glass five-item bottom navigation
+Greeting and date, search entry, one clean Quick actions grid (New note, New task,
+Meeting, Studio, Books, Journal, Websites, Free write), upcoming tasks, recent notes,
+folders and recent meetings. Floating glass five-item bottom navigation
 (Home, Notes, Studio, Tasks, Settings), floating action button for a new note.
 Folders open from the folder button in the Notes header or from Home.
 
@@ -393,9 +426,13 @@ Audio and images can be shared separately from the share sheet.
   Discord). ICE NOTES records the phone microphone, which keeps your voice and other
   voices in the room when the phone is on speaker. It records only after an explicit
   Start. Ask participants for consent.
-* **Recording to text is offline and English only for now.** The bundled Vosk model
-  understands English. Other languages are not recognised by Change into text.
-  Accuracy depends on clear speech, room noise and distance from the microphone.
+* **Recording to text: English is built in; other languages download once.**
+  Change into text asks for a language. English needs no internet. Other languages
+  need one download (about 31 MB to 158 MB, from the Vosk model list on
+  alphacephei.com) before they work offline. Without a connection the download
+  fails with a clear message and the transcript is not changed. Model accuracy
+  differs by language and depends on clear speech, room noise and distance from the
+  microphone. These downloads were not tested on a phone in this build.
 * **Live dictation depends on the device.** Live dictation uses the installed speech
   service. Some phones need a downloaded language pack and some have no offline
   service at all. If recognition fails, the app reports the error and keeps the
@@ -437,8 +474,8 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 10,
-  versionName 2.0.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 11,
+  versionName 2.1.0, minSdk 26, targetSdk 34, permissions as listed above.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -511,3 +548,18 @@ manual checks below still need a real phone.
     check the PIN screen. Check Clear all local data only on a test device.
 32. Export a backup, change some data, then restore the backup and check notes with
     labels, subfolders, tasks, journal, websites, books and Studio rooms.
+
+### Manual checks for 2.1.0
+33. From Home tap Studio. Press Back once: Home shows again. Press Back again: the
+    app leaves. Do the same from Notes, Tasks and Settings.
+34. In Tasks tap Week. Use ‹ and › for other weeks. Tap a day, tick a task, add a
+    task on another day, and check it appears on that day.
+35. In Tasks tap Month. Move to the next month, tap a day, tick a task and use
+    "+ Add task on this day".
+36. Create a meeting, record a short sentence, tap Change into text, choose English,
+    and check the transcript. Then choose your language, accept the download on
+    Wi-Fi, and check the transcript again. (Not tested on a phone here.)
+37. Open Studio > Books > a book. Tap the cover and check the 3D cover turn. Use the
+    book menu > Close book (show cover) and open it again. Tap a chapter.
+38. Check Home: 8 quick action tiles work, sections are not repeated, and See all
+    links open the right screen.
