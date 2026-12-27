@@ -7,6 +7,38 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## New in 3.0.0
+
+* **Light, Dark and System theme.** The app now follows the Android system light/dark
+  setting by default. Settings > Appearance mode has Light, Dark and System default.
+  The theme changes at once on every screen. Light mode uses a white / very light
+  grey background, dark charcoal text and a light sky blue accent. Dark mode uses a
+  deep charcoal background, soft white text and the same light sky blue accent.
+  Status bar and navigation bar icons switch to match.
+* **Home screen redesigned.** The eight quick-action tiles are gone. Home now has:
+  the Ice Notes wordmark with Settings and a More tools menu, a greeting with the
+  date, one universal search bar, one prominent Create button, Pinned folders,
+  Recently edited notes, Upcoming tasks and Recent meetings. The Create button opens
+  a bottom sheet with New note, New task, New meeting, New folder and New journal
+  entry. Books, Journal, Websites and Free write are in the More tools menu, so no
+  feature was removed.
+* **Bottom navigation**: Home, Notes, Studio, Tasks, Library (folders and
+  subfolders). Settings is a full page opened from the top-right button on Home;
+  Back returns to Home.
+* **Task reminders restored.** The task editor (under More options) has a Reminder
+  field with date and time picker and a clear button. The reminder is saved with the
+  task and scheduled as a local notification. Completing or deleting a task removes
+  its reminder. No new permission was added.
+* **Cleaner cards.** Smaller corner radius and spacing on note, task and meeting
+  cards for a simpler list look. The Library screen heading now says Library.
+
+Still not done in 3.0.0: real book reading progress (no page-progress data is stored),
+chapter reordering, drag-and-drop folder moves, a separate daily planning page.
+The light and dark palettes, the Home redesign, the Create sheet, the Library tab
+and task reminders were checked by build and code reading only, not on a real phone.
+
+---
+
 ## New in 2.2.0
 
 * **Studio navigation bug fixed.** The cause was a race in `MainActivity`:
