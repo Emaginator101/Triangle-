@@ -7,6 +7,58 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## New in 2.2.0
+
+* **Studio navigation bug fixed.** The cause was a race in `MainActivity`:
+  `openTab()` changed the bottom-nav selection, which called `showTab()` through the
+  listener, and then called `showTab()` again before the first fragment transaction
+  was committed. Two Studio fragments with the same tag were added; hiding one left
+  the other on top of other tabs, so Studio or other screens could look blank or
+  frozen. Now one function opens every tab, a silent guard stops the double call, and
+  the fragment transaction is synchronous (`commitNowAllowingStateLoss`). Any stale
+  duplicate fragments are removed when a tab is shown. The current tab survives
+  rotation and app resume.
+* **Midnight Aurora theme.** New colour palette across all screens: deep navy
+  background `#071426`, surfaces `#0D1E35` and `#142A46`, electric blue `#269BFF` as
+  the primary accent, cyan `#27D7E8` for links and secondary accents, coral `#FF6B83`
+  for warnings, plus readable light text `#F4F8FF` and `#A9BBD2`. Status and
+  navigation bars are dark with light icons.
+* **Home.** Added a Settings button in the header. The 4 main quick actions stay on
+  top (New note, New task, Meeting, Studio); Books, Journal, Websites and Free write
+  moved to a compact "More tools" row. Recent meetings now show "Transcript ready"
+  or "No transcript".
+* **Studio and Books.** Search field that filters books, rooms, files and drawings
+  together with clear no-match messages. Books have bigger covers, show the pinned
+  state and last edited time, and book options now include Change cover and
+  Pin/Unpin book (in Studio and in Books). Pinned books stay on top. Rooms get a
+  distinct accent colour per room. Studio files have a Newest / Name A–Z sort switch.
+* **Meetings.** New "Save as note" button turns the transcript into a normal editable
+  note (primary action). The user picks the folder; the default is a new "Meeting
+  Notes" folder. The note gets the meeting title, the transcript text, the audio file
+  name and the label `meeting`. Saving again updates the same note instead of making
+  a duplicate. A success dialog has an "Open note" button. An empty transcript shows
+  a clear message and does not create a note. New "Find in transcript" searches and
+  selects a word or phrase. The meeting title is now optional at creation (defaults
+  to "Meeting" and can be renamed). The Meetings list has a search field and shows
+  transcript status.
+* **Tasks.** Quick add at the top: type "What's the task?" and press Add (or the
+  keyboard Done key). A basic task is created at once, with an Undo message.
+  Completing a normal task also shows Undo. In the full task editor, due date,
+  priority, list, repeat, linked note and subtasks are folded under "More options";
+  only a title is needed.
+* **Database v6 (non-destructive).** `MIGRATION_5_6` adds `books.isPinned` (default 0)
+  and `meetings.noteId` (nullable). Existing notes, tasks, books, meetings and other
+  data are kept.
+
+Still not done in 2.2.0: light theme colours (the Midnight Aurora palette is always
+on, so the Appearance mode switch does not change the colours yet); reading progress
+for books (no real page-progress data is stored, so none is shown); reordering
+chapters; drag-and-drop folder moves; task reminders remain removed by earlier
+request. Speech-pack download and all new screens were checked by build and code
+reading only, not on a real phone.
+
+---
+
 ## New in 2.1.0
 
 * **Meeting notes — Change into text in many languages.** Tap Change into text on a
@@ -563,3 +615,30 @@ manual checks below still need a real phone.
     book menu > Close book (show cover) and open it again. Tap a chapter.
 38. Check Home: 8 quick action tiles work, sections are not repeated, and See all
     links open the right screen.
+
+### Manual checks for 2.2.0
+39. From Home tap Studio. Press Back to Home. Repeat 20 times. Then bottom nav
+    Studio → Notes → Studio 20 times. Open Studio → a book/room/file → Back. Put the
+    app in the background, rotate the phone, resume. Studio must open every time and
+    never show a blank or doubled screen.
+40. Check every screen with the Midnight Aurora theme: text is readable, buttons,
+    chips, bottom navigation and task cards are clear. Open Studio search, type a
+    word, check that non-matching items disappear and unmatching sections say "No
+    matches".
+41. On a book card long-press: Change cover and Pin book. Check the cover colour
+    changes and the pinned book moves to the top. Tap the cover in a book and check
+    the 3D turn; use the book menu to close the book and show the cover again.
+42. In Studio > Files switch Newest / Name A–Z and check the order.
+43. Record a meeting, change it into text or type a transcript, tap Save as note and
+    pick a folder (or Meeting Notes). Tap Open note and check the note opens in the
+    Notes editor. Go back and tap Save as note again: there must be no second note.
+    With an empty transcript, check the clear message and that no note is made.
+44. Tap Find in transcript and search a word; check it is selected. Share the
+    transcript from the top share menu.
+45. In Meetings list type in the search field and check the list and count filter.
+46. In Tasks type a task title in "What's the task?" and tap Add. Check the task
+    appears with no due date or priority. Tap Undo. Then open a task, check that More
+    options hides due date, priority, list, repeat, linked note and subtasks.
+47. Tick a normal task and tap Undo in the message. Check it reopens.
+48. Upgrade install over 2.1.0: check that existing notes, tasks, books, meetings and
+    settings are still there (database 5 → 6).
