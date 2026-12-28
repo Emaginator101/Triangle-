@@ -7,6 +7,74 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## New in 4.0.0
+
+* **Medium orange theme.** The blue accents are gone. Light mode uses white and
+  very light grey backgrounds, dark charcoal text, white cards and medium orange
+  `#E8722A` as the accent. Dark mode uses deep charcoal backgrounds, soft white text
+  and orange `#FF8A3D`. Selection, chips, buttons, links and bottom navigation use
+  orange. Default folder colours are warm orange tones.
+* **Lock Note.** Open a note, tap the three-dot menu and choose Lock note. Enter a
+  password twice (at least 4 characters). The title, body, labels and attachments
+  list are then stored encrypted (AES-256-GCM, key from PBKDF2-HMAC-SHA256 with a
+  random salt) in the local database. The note card shows a lock icon and the text
+  "Locked note" with no preview. The note is not searched. Opening it asks for the
+  password before any text is shown. "Remove lock" in the same menu turns it back
+  into a normal note. A locked note is never saved before it is unlocked.
+* **Share protected note.** The three-dot menu has Share protected note. Choose a
+  share password (separate from the note password), confirm it, and ICE NOTES makes
+  an encrypted `.icenote` file. The file holds no readable text and no password.
+  Share it with WhatsApp or any app. When the receiver opens the file with ICE NOTES
+  installed, ICE NOTES asks for the password and, after the correct password, adds
+  the protected note and opens it. Send the password in a separate message. If ICE
+  NOTES is not installed, the phone cannot open the file; the receiver must install
+  ICE NOTES first.
+* **Font for each note.** The three-dot menu now has "Font for this note" (12
+  built-in fonts: Clean sans, Classic serif, Courier, Typewriter, Handwritten,
+  Playful, Condensed, Light, Medium, Bold display, Calligraphy, Default) and
+  "Font size" (Default, Small, Medium, Large, Extra large). Each note stores its own
+  font and size, so changing one note does not change other notes. "Import font file"
+  accepts your own `.ttf` or `.otf` file; it is copied into the app and works
+  offline. Imported fonts can be removed in Settings > Custom note fonts. PDF export
+  uses the note font when the font is a built-in Android font. The font is not
+  embedded in shared text or protected files; a receiver uses the same font name if
+  the phone has it.
+* **Free Write upgraded.** Free Write now has 10 pen brushes (Standard pen, Fine
+  pen, Ballpoint, Fountain pen, Pencil, Marker, Calligraphy, Brush pen, Technical
+  pen, Soft brush) and 10 highlighters (Standard, Soft, Transparent, Wide, Fine,
+  Pastel, Gradient, Underline, Brush, Custom), plus the eraser. There is an Opacity
+  slider (8% to 100%) and a Paper button with Blank, Grid, Ruled and Dotted paper.
+  The paper pattern is saved in the drawing PNG. Undo/redo still cover every stroke.
+* **Password-protected backups.** Settings > Export backup now offers a plain
+  backup or a password-protected backup. A protected backup is encrypted as a whole
+  with AES-256-GCM; the password is not stored in the file. Restore detects an
+  encrypted backup and asks for the password. Wrong passwords do not change data.
+  Backups now also keep locked notes in encrypted form, note fonts and font sizes.
+* **Database v7 (non-destructive).** `MIGRATION_6_7` adds `notes.isLocked`,
+  `lockSalt`, `lockHash`, `fontFamily` and `fontSizeSp` with safe defaults. Existing
+  notes, folders, tasks, books, meetings and settings are kept.
+
+Not done in 4.0.0 (honest list):
+* Multiple user profiles with a login screen (planned, not built). One installation
+  still has one workspace.
+* Built-in viewers for PDF, Office, spreadsheets, video and audio inside ICE NOTES.
+  Files in Studio still open with another app on the phone, as before.
+* AI-generated fonts. The app supports your own `.ttf` / `.otf` font files and 12
+  built-in fonts, with no AI server.
+* Free Write shapes, straight lines, arrows, text box, image insert, lasso, and
+  multiple pages in one drawing. Drawings still save as one PNG page.
+* Font asset packing inside shared files, Google Drive backup upload, drag-and-drop
+  folder moves, book reading progress.
+* Locked notes hide their text from lists, search and previews, and the body is
+  encrypted on disk. The folder name, colour and dates of a locked note stay
+  readable in the database.
+
+The orange theme, Lock note, Share protected note, note fonts, custom font import,
+Free Write brushes, paper patterns and encrypted backups were checked by build,
+schema export and code reading only. They were not run on a phone.
+
+---
+
 ## New in 3.0.0
 
 * **Light, Dark and System theme.** The app now follows the Android system light/dark
