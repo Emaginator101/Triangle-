@@ -7,6 +7,69 @@ It uses no account, no cloud database and no AI service. All personal data stays
 in the app's private storage on the phone. Internet access is used only by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
 
+## New in 5.0.0
+
+* **Local IDs with passwords.** When you join the app for the first time, the
+  Join screen asks for your name (optional) and a password (at least 4
+  characters). ICE NOTES makes an ID code for you, for example `ICE-7K2QXA`.
+  The database keeps only a salted PBKDF2 hash to check the password. An
+  encrypted copy is kept so a backup can give the password back.
+* **Multiple IDs in Settings.** Settings has a new IDs section. "My ID" shows
+  your ID and lets you send it or copy it. "Manage IDs" lets you create more
+  IDs, use another ID (it asks for that ID's password), send or copy any ID, and
+  delete an ID. Deleting the last ID opens the Join screen again. Notes and
+  files stay on the phone when an ID is deleted. Sending an ID uses the Android
+  share sheet and sends only the ID code and name, never the password.
+* **Use a backup when you join.** The Join screen has "Use a backup". Pick a
+  backup file (encrypted backups ask for the backup password). ICE NOTES
+  restores all data, the IDs and their passwords, and imported fonts, then shows
+  the IDs with their passwords and opens the app.
+* **Backup keeps IDs, passwords and fonts.** Export backup now writes a
+  `profiles` list (ID, name, password) and a `fonts` list (each imported `.ttf`
+  or `.otf` file as base64 text). Restore adds missing IDs, makes one ID active,
+  and writes missing font files. A plain backup file has the ID passwords in
+  readable text; use a password-protected backup to encrypt the whole file.
+* **Free Write canvas like the Studio room.** The Free Write page is now an
+  endless dotted board that matches the Room board, with two-finger pan and
+  zoom. The Move tool drags images and file cards; tap a card to open it or
+  remove it. New Image and File buttons copy the picked file into app storage
+  and place it on the canvas. The pen row still has 10 pen and pencil brushes
+  and the eraser, and there are 5 highlighter colours (yellow, green, blue, pink,
+  orange) plus the 10 highlighter styles and the Opacity slider. Paper choices
+  are Dotted board (default), Blank, Grid and Ruled. New drawings save a PNG
+  preview plus a `.ice.json` state file (strokes, cards, paper and camera), so
+  cards stay movable after you open the drawing again. Old PNG-only drawings
+  still open and save as before.
+* **Coloured file cards.** In Studio rooms and Free Write, file cards now have
+  a colour per type: PDF red, Word/Docs blue, Excel/spreadsheet green,
+  PowerPoint/slides orange, MP4/video purple, audio pink, image teal, text grey,
+  ZIP amber. Each card has a coloured badge with the short type (PDF, DOC, XLS,
+  PPT, MP4 and more), a kind label (for example "Word file"), a colour strip, a
+  folded corner and a footer pill.
+* **Fonts in Settings and in shared notes.** Settings > Note fonts can now add
+  font files (`.ttf` or `.otf`) and remove them. Fonts are still picked for each
+  note from the note menu, and PDF export uses the note font. Share protected
+  note now carries an imported font inside the `.icenote` file, so the receiver
+  gets the same font and can still change it from "Font for this note".
+* **Database v8 (non-destructive).** `MIGRATION_7_8` adds the `user_profiles`
+  table with a unique index on `userId`. Existing notes, folders, tasks, books,
+  rooms, journals and settings are kept. Clear all local data keeps the IDs.
+
+Not done in 5.0.0 (honest list):
+* Nothing in 5.0.0 was run on a phone or emulator. It was checked by a debug
+  build, Room schema export and code reading only.
+* IDs are profiles for identity, backup and sharing; all IDs on one phone still
+  share the same notes workspace. Separate private data for each ID is not built.
+* A shared ID cannot be added automatically from a message; "Send ID" and
+  "Copy ID" only share the ID text.
+* Free Write file cards open with another app on the phone; there is no built-in
+  viewer. Cards can be moved but not rotated. Free Write still has one page.
+* Backup still keeps paths (not file content) for recordings, attachments,
+  images, Studio files, drawings and Free Write card files. Only imported fonts
+  and the database data are inside the backup file.
+* Deleting a Free Write drawing in Studio does not delete its `.ice.json` sidecar
+  file. The file is small and unused; it can stay in app storage.
+
 ## New in 4.0.0
 
 * **Medium orange theme.** The blue accents are gone. Light mode uses white and
@@ -561,7 +624,9 @@ theme so small text stays readable.
 * Studio files: `files/studio_files/`
 * Studio board images: `files/board_images/`
 * Studio room files: `files/board_files/`
-* Free Write drawings: `files/sketches/`
+* Free Write drawings: `files/sketches/` (PNG preview plus a `.ice.json` state file for new drawings)
+* Free Write card files and images: `files/sketch_files/`
+* Imported fonts: `files/fonts/`
 * Shared exports: `cache/exports/`
 * Backups: wherever you save them through the system file picker
 
@@ -618,6 +683,12 @@ Audio and images can be shared separately from the share sheet.
   spreadsheet cells or syntax-highlighted code.
 * The app lock is a local PIN asked when the app starts. It is an extra privacy
   layer, not a replacement for your phone lock screen.
+* IDs are local profiles: all IDs on one phone share the same notes workspace. A
+  plain backup file stores ID passwords in readable text, so use a
+  password-protected backup to keep them private. Sending an ID shares only the ID
+  code and name, never the password.
+* Free Write file cards open with another app on the phone, and they can be moved
+  but not rotated. Free Write still has one page.
 
 ---
 
@@ -626,8 +697,10 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 11,
-  versionName 2.1.0, minSdk 26, targetSdk 34, permissions as listed above.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 15,
+  versionName 5.0.0, minSdk 26, targetSdk 34, permissions as listed above.
+* Room schema exported to `app/schemas/com.ivenotes.app.data.AppDatabase/8.json`;
+  the `user_profiles` table matches `MIGRATION_7_8`.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -639,7 +712,21 @@ has no KVM and no usable hardware acceleration, so the APK was not executed. The
 manual checks below still need a real phone.
 
 ### Manual check list
-1. Create and edit a note, close the app, reopen it — the note is still there.
+1. First launch: create an ID with a password; check Settings > My ID shows the ID.
+2. Settings > Manage IDs: create a second ID, use it with its password, send an ID,
+   delete one ID. Delete the last ID and check the Join screen returns.
+3. Export a backup, clear app data or use the Join screen "Use a backup", restore
+   it, and check the ID and its password come back.
+4. Add a font in Settings > Note fonts, set it on one note, export a backup, restore
+   and check the font is still listed.
+5. Open Free Write: pinch to pan and zoom, draw with pens and the 5 highlighter
+   colours, insert an image and a file, drag the cards with Move, tap a file card
+   to open it, save and reopen the drawing.
+6. Add a PDF, Word, Excel, PowerPoint and MP4 file to a Studio room and a Free
+   Write page; check each card colour and badge, and open the file.
+7. Share a protected note with an imported font to another ICE NOTES copy; open it
+   with the share password, check the font, then change the font from the menu.
+8. Create and edit a note, close the app, reopen it — the note is still there.
 2. Create a folder, rename it, move a note into it.
 3. Create a task with a subtitle; check that the task editor has no reminder field.
 4. Open Studio, create a room; add an image, text, emoji, arrow and cube; drag,
