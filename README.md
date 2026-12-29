@@ -9,12 +9,20 @@ Browse Surfing web browser to load web pages, including inside notes and Studio 
 by optional speech pack downloads, and by the optional AI Chat when you sign in
 with your own AI provider API key.
 
+## New in 6.0.1
+
+* **AI Chat shows on Home only after you add a model.** The AI Chat button on
+  Home and the AI Chat item in the More tools menu are hidden until an active
+  AI model with an API key is set up. Add a model in Settings > AI Chat > AI
+  models to show them. If you delete all models, they hide again.
+
 ## New in 6.0.0
 
-* **Sign in with different AI models.** Settings has a new AI Chat section and
-  Home has a new AI Chat button. Tap AI models then Add AI model. Pick a
+* **Sign in with different AI models.** Settings has a new AI Chat section.
+  Tap AI models then Add AI model. Pick a
   provider: ChatGPT (OpenAI), DeepSeek, Google Gemini, Claude (Anthropic), Groq,
   Mistral, OpenRouter, or Other (any server that uses the OpenAI chat format).
+  After you add the model, the AI Chat button appears on Home.
   Paste your own API key from that provider and pick a model (every provider
   also has an "Other model (type it)" option). You can sign in to more than one
   model, switch the active model from Settings or from the chat header, change
