@@ -3,9 +3,77 @@
 **Your Thoughts. Your Space.**
 
 ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook.
-It uses no account, no cloud database and no AI service. All personal data stays
-in the app's private storage on the phone. Internet access is used only by the
-Browse Surfing web browser to load web pages, including inside notes and Studio rooms.
+It uses no ICE NOTES account and no cloud database. All personal data stays
+in the app's private storage on the phone. Internet access is used by the
+Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
+by optional speech pack downloads, and by the optional AI Chat when you sign in
+with your own AI provider API key.
+
+## New in 6.0.0
+
+* **Sign in with different AI models.** Settings has a new AI Chat section and
+  Home has a new AI Chat button. Tap AI models then Add AI model. Pick a
+  provider: ChatGPT (OpenAI), DeepSeek, Google Gemini, Claude (Anthropic), Groq,
+  Mistral, OpenRouter, or Other (any server that uses the OpenAI chat format).
+  Paste your own API key from that provider and pick a model (every provider
+  also has an "Other model (type it)" option). You can sign in to more than one
+  model, switch the active model from Settings or from the chat header, change
+  the model, change the API key, or delete a model.
+* **AI Chat.** The new AI Chat screen has a model header, New chat, History,
+  message bubbles, an input box and a Send button. AI replies need internet;
+  the app sends your chat messages directly to the provider you chose. There is
+  no ICE NOTES server in the middle. Usage is charged by your AI provider, not
+  by ICE NOTES.
+* **AI makes notes.** Ask the AI to make a note, for example "Make a note about
+  my plan for tomorrow". The system prompt tells the AI to put the note in a
+  `<<<NOTE ... >>>` block. The app reads the block, creates the note in the notes
+  list (plain text body, title from the block or first line) and shows a
+  "Saved note · Open" button under the reply. Long-press any AI reply to save it
+  as a note yourself or to copy the text. AI can make and save notes only; it
+  cannot open other parts of the app or change existing notes.
+* **Chat history.** Chats are saved in the chat history. Tap History in AI Chat
+  (or Chat history in Settings) to see all chats with a preview and date. Tap a
+  chat to open it. Long-press a chat to delete it and its messages. Notes that
+  the AI made stay in the notes list after a chat is deleted.
+* **AI models and chats in the backup.** Export backup now also writes an
+  `aiAccounts` list (provider, model, base URL, API key), an `aiChats` list and
+  an `aiMessages` list. Restore adds missing models (matching provider, model
+  and base URL are skipped), makes one model active, and adds the chats with
+  their messages. A plain backup file holds the AI API keys as readable text;
+  use a password-protected backup to encrypt the whole file.
+* **API keys stay protected on the phone.** The key is stored encrypted with
+  AES-256-GCM using the per-install device secret (the same method as ID
+  passwords). Chat messages are stored in the local database like notes.
+  "Clear all local data" deletes AI models and chats; IDs are kept as before.
+* **Free Write clear bug fixed.** Clear then Save on an existing drawing used to
+  skip the save, because an empty page counted as "nothing to save". The old
+  strokes, images and file cards came back when the drawing was opened again.
+  Now Clear then Save writes an empty state and an empty preview for an existing
+  drawing, so the page stays clear. Old PNG-only drawings also delete any stale
+  state file on save.
+* **Database v9 (non-destructive).** `MIGRATION_8_9` adds `ai_accounts`,
+  `ai_chats` and `ai_messages` with their indexes. Existing notes, IDs, fonts and
+  all other data are kept.
+
+Not done in 6.0.0 (honest list):
+* Nothing in 6.0.0 was run on a phone or emulator. It was checked by a debug
+  build, Room schema export and code reading only. Real AI replies were not
+  tested with live API keys.
+* "Sign in" means adding your own API key for the provider. There is no
+  OAuth or account login window. The provider must allow direct API calls from
+  the phone with that key.
+* Model lists are a starting point and can get out of date. Pick "Other model
+  (type it)" to use any model name your provider supports.
+* Streaming replies, image input, voice input and AI file attachments are not
+  built. The reply appears when the model finishes.
+* AI can create new notes only. It cannot make tasks, read your notes, edit or
+  delete notes, or open Free Write.
+* AI history shows the saved chats. A failed request keeps your message in the
+  chat so you can send again; there is no retry button.
+* Chats are stored unencrypted in the local database (like normal notes). Only
+  the API keys are encrypted.
+* The AI Chat screen does not work offline. All other core notes features still
+  work without internet.
 
 ## New in 5.0.0
 
@@ -559,7 +627,7 @@ with your own release key.
 
 | Permission | Reason |
 | --- | --- |
-| `INTERNET` | Browse Surfing web browser only; loads web pages you open and images you pick |
+| `INTERNET` | Browse Surfing web browser (loads web pages you open and images you pick), optional speech pack downloads, and AI Chat replies from the provider you sign in to |
 | `RECORD_AUDIO` | Meeting recording and dictation, only after you press the button |
 | `POST_NOTIFICATIONS` | Reminders and the visible recording indicator |
 | `SCHEDULE_EXACT_ALARM` | On-time reminders. A normal alarm is used if denied |
@@ -568,16 +636,17 @@ with your own release key.
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | Recording keeps running with a visible notification |
 
 No location, camera, contacts or storage permission is requested. INTERNET is used
-only by the Browse Surfing browser pane (also inside notes and Studio rooms).
+by the Browse Surfing browser pane (also inside notes and Studio rooms), by
+optional speech pack downloads, and by AI Chat when you send a message to the AI
+provider you signed in to. Notes, tasks, books and recordings work without internet.
 
 ---
 
 ## 6. Database
 
-Room database `ive_notes.db`, version 5, schema exported to `app/schemas`.
-Note labels live in `notes.tags`; subfolders use `folders.parentId` and
-`folders.description`; tasks add `recurrence` and `noteId`. New tables:
-`journal_entries`, `templates`, `bookmarks`, `note_links`.
+Room database `ive_notes.db`, version 9, schema exported to `app/schemas`.
+Tables added in later versions: `user_profiles` (v8) and `ai_accounts`, `ai_chats`,
+`ai_messages` (v9). The 6.0.0 AI tables are listed below.
 
 | Table | Important columns |
 | --- | --- |
@@ -595,6 +664,10 @@ Note labels live in `notes.tags`; subfolders use `folders.parentId` and
 | `studio_files` | id, name, path, mime, size, addedAt |
 | `meetings` | id, title, participants, meetingDate, description, agenda, notes, transcript, audioPath, createdAt, updatedAt |
 | `recordings` | id, meetingId, title, path, durationMs, createdAt |
+| `user_profiles` | id, userId (unique), name, passwordHash, salt, passwordEnc, createdAt, isActive |
+| `ai_accounts` | id, provider, label, model, baseUrl, apiKeyEnc, createdAt, isActive |
+| `ai_chats` | id, title, provider, model, createdAt, updatedAt |
+| `ai_messages` | id, chatId, role (user or assistant), content, createdAt, noteId (0 when none) |
 
 Every schema change must increase `version` and add a `Migration` in
 `AppDatabase.kt`. Destructive fallback is deliberately not enabled, so an upgrade
@@ -602,6 +675,9 @@ never wipes notes. Version 1→2 adds the `subtasks` table, 2→3 adds Studio bo
 sketches and removes task reminders, 3→4 adds books, book chapters and Studio
 files, and 4→5 adds note tags, subfolders, task recurrence/note link, journal,
 templates, bookmarks and note links with safe `ALTER TABLE ... DEFAULT` statements.
+5→6 adds pinned books and meeting note links; 6→7 adds locked notes and note
+fonts; 7→8 adds `user_profiles`; 8→9 adds `ai_accounts`, `ai_chats` and
+`ai_messages` with indexes on `ai_chats.updatedAt` and `ai_messages.chatId`.
 The 4→5 migration was tested on a copy of the old schema in SQLite: old rows keep
 their data with safe defaults.
 
@@ -697,10 +773,11 @@ Audio and images can be shared separately from the share sheet.
 Performed in this environment:
 
 * `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 15,
-  versionName 5.0.0, minSdk 26, targetSdk 34, permissions as listed above.
-* Room schema exported to `app/schemas/com.ivenotes.app.data.AppDatabase/8.json`;
-  the `user_profiles` table matches `MIGRATION_7_8`.
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 16,
+  versionName 6.0.0, minSdk 26, targetSdk 34, permissions as listed above.
+* Room schema exported to `app/schemas/com.ivenotes.app.data.AppDatabase/9.json`;
+  the `ai_accounts`, `ai_chats` and `ai_messages` tables and indexes match
+  `MIGRATION_8_9`.
 * `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
   location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
@@ -726,7 +803,19 @@ manual checks below still need a real phone.
    Write page; check each card colour and badge, and open the file.
 7. Share a protected note with an imported font to another ICE NOTES copy; open it
    with the share password, check the font, then change the font from the menu.
-8. Create and edit a note, close the app, reopen it — the note is still there.
+8. Settings > AI models > Add AI model: sign in with a real API key for ChatGPT or
+   DeepSeek and one other provider; check the model shows as active.
+9. Open AI Chat from Home, send a normal question, check the reply appears. Send
+   "Make a note about my plan for tomorrow", check the Saved note button opens the
+   new note, and check the note is in the notes list.
+10. Long-press an AI reply and tap Save as note; check the note is saved.
+11. Tap New, send another message, open History, open the older chat, delete a
+   chat, and check the AI-made notes are still in the notes list.
+12. Switch the AI model from the chat header, export a backup, restore it on a
+   second copy (or after clearing AI data), and check the AI models and chats return.
+13. Open Free Write with an existing drawing, add a file and write a stroke, tap
+   Clear then Save, reopen the drawing from Studio and check the page is empty.
+14. Create and edit a note, close the app, reopen it — the note is still there.
 2. Create a folder, rename it, move a note into it.
 3. Create a task with a subtitle; check that the task editor has no reminder field.
 4. Open Studio, create a room; add an image, text, emoji, arrow and cube; drag,
