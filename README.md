@@ -6,82 +6,87 @@ ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook
 It uses no ICE NOTES account and no cloud database. All personal data stays
 in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
-by optional speech pack downloads, and by the optional AI Chat when you sign in
-with your own AI provider API key.
+by optional speech pack downloads, and by AI Studio when you download a local AI model
+or connect an approved online AI provider. AI Studio works offline with a local model.
 
-## New in 6.0.1
+## New in 7.0.0
 
-* **AI Chat shows on Home only after you add a model.** The AI Chat button on
-  Home and the AI Chat item in the More tools menu are hidden until an active
-  AI model with an API key is set up. Add a model in Settings > AI Chat > AI
-  models to show them. If you delete all models, they hide again.
+* **API-key AI sign-in was removed.** ICE NOTES no longer asks for or stores API keys
+  for ChatGPT, DeepSeek, Gemini, Claude, Groq, Mistral or OpenRouter. The old
+  `ai_accounts` table (and every saved key in it) is dropped by database migration
+  9 to 10. Old backup files that hold an `aiAccounts` list are ignored on restore, so
+  API keys are never restored.
+* **Offline AI engine.** AI Studio runs a local language model on the phone with
+  MediaPipe LLM Inference (Google's on-device runtime, `tasks-genai` 0.10.35). After a
+  model is downloaded, AI works with no internet.
+* **Download local models with your permission.** Open AI Studio > More > Models, or
+  Settings > AI Studio > AI models. Each model shows its download size, the free
+  storage on the phone, and the RAM it needs. The app asks before it downloads. A
+  progress dialog shows the size done, and Cancel removes the partial file. You can
+  switch the active model, remove a downloaded model, and turn on **Low-memory mode**
+  (smaller model context; the model reloads to free RAM).
+* **Models in the catalog:** Qwen2.5 0.5B (about 547 MB), SmolLM 135M (about
+  167 MB) and Qwen2.5 1.5B (about 1.6 GB), from Hugging Face `litert-community`
+  (public files, no login). Model files are stored in `files/ai_models/` and are not
+  part of backups.
+* **AI Studio screen.** One screen with Offline / Online mode chips, tool chips, a
+  note picker, custom instructions, chat history and a result card. Tools: **Chat,
+  Summarize, Rewrite, Title, Tasks, List, Meeting** (meeting transcript summary) and
+  **Ask note** (a question about the picked note). Only the picked note is used in a
+  tool prompt. Locked notes cannot be picked. Results can be saved as a new note or
+  copied.
+* **Notes from Chat.** In Chat, ask the AI to make a note and it saves the note in ICE
+  NOTES (same `<<<NOTE ... >>>` block as before). Long-press a reply to save it as a
+  note or copy it.
+* **Chat history** is kept in `ai_chats` / `ai_messages`. Tap History to open or
+  delete one chat. Erase all history from AI Studio > More or Settings > AI Studio.
+  Notes made by the AI stay in the notes list.
+* **Online AI connection framework (honest status).** The code has an official
+  account-authorization structure: OAuth 2.0 Authorization Code with PKCE
+  (`OAuthPkce.kt`), Android Keystore token storage (`KeystoreVault.kt`), a provider
+  manager with connection status (`OnlineAi.kt`) and a router (`AiRouter`). No online
+  provider is available for ICE NOTES today:
+  * **OpenAI · Sign in with ChatGPT** — not available. OpenAI has no public
+    Authorization Code sign-in for third-party apps; it needs an approved partner
+    OAuth client. ICE NOTES has none.
+  * **Google · Gemini** — not available. Signing in with a Google account does not
+    grant Gemini inference; Gemini needs a Google Cloud project with billing.
+  * **Anthropic · Claude** — not available. Third-party apps cannot use Claude
+    subscription sign-in for inference; it needs an approved Claude Platform OAuth
+    client with billing.
+  Online mode shows these statuses in plain words. It has no fake sign-in button, no
+  API-key fallback, no cookie or session-token use, and it never imitates private web
+  APIs. It never sends a note online without an approval dialog, and it never switches
+  providers on its own.
+* **Home shows AI Studio only when a model is ready.** The AI Studio button on Home
+  and the AI Studio item in the More tools menu are hidden until a local model is
+  downloaded. They hide again when all models are removed.
+* **Privacy and security.** No API keys are stored. Any future online token is kept
+  encrypted with an AES-256-GCM key in the Android Keystore; disconnect clears the
+  tokens. No analytics are sent. Erase chat history deletes all AI chats and messages.
+  Clear all local data also removes downloaded model files and vault entries.
+* **Database v10 (non-destructive).** `MIGRATION_9_10` drops `ai_accounts` and keeps
+  all notes, folders, tasks, IDs, books, Studio data, fonts, `ai_chats` and
+  `ai_messages`.
+* **Earlier fixes kept:** Free Write Clear then Save, local IDs, custom fonts,
+  coloured file cards and the orange theme.
 
-## New in 6.0.0
-
-* **Sign in with different AI models.** Settings has a new AI Chat section.
-  Tap AI models then Add AI model. Pick a
-  provider: ChatGPT (OpenAI), DeepSeek, Google Gemini, Claude (Anthropic), Groq,
-  Mistral, OpenRouter, or Other (any server that uses the OpenAI chat format).
-  After you add the model, the AI Chat button appears on Home.
-  Paste your own API key from that provider and pick a model (every provider
-  also has an "Other model (type it)" option). You can sign in to more than one
-  model, switch the active model from Settings or from the chat header, change
-  the model, change the API key, or delete a model.
-* **AI Chat.** The new AI Chat screen has a model header, New chat, History,
-  message bubbles, an input box and a Send button. AI replies need internet;
-  the app sends your chat messages directly to the provider you chose. There is
-  no ICE NOTES server in the middle. Usage is charged by your AI provider, not
-  by ICE NOTES.
-* **AI makes notes.** Ask the AI to make a note, for example "Make a note about
-  my plan for tomorrow". The system prompt tells the AI to put the note in a
-  `<<<NOTE ... >>>` block. The app reads the block, creates the note in the notes
-  list (plain text body, title from the block or first line) and shows a
-  "Saved note · Open" button under the reply. Long-press any AI reply to save it
-  as a note yourself or to copy the text. AI can make and save notes only; it
-  cannot open other parts of the app or change existing notes.
-* **Chat history.** Chats are saved in the chat history. Tap History in AI Chat
-  (or Chat history in Settings) to see all chats with a preview and date. Tap a
-  chat to open it. Long-press a chat to delete it and its messages. Notes that
-  the AI made stay in the notes list after a chat is deleted.
-* **AI models and chats in the backup.** Export backup now also writes an
-  `aiAccounts` list (provider, model, base URL, API key), an `aiChats` list and
-  an `aiMessages` list. Restore adds missing models (matching provider, model
-  and base URL are skipped), makes one model active, and adds the chats with
-  their messages. A plain backup file holds the AI API keys as readable text;
-  use a password-protected backup to encrypt the whole file.
-* **API keys stay protected on the phone.** The key is stored encrypted with
-  AES-256-GCM using the per-install device secret (the same method as ID
-  passwords). Chat messages are stored in the local database like notes.
-  "Clear all local data" deletes AI models and chats; IDs are kept as before.
-* **Free Write clear bug fixed.** Clear then Save on an existing drawing used to
-  skip the save, because an empty page counted as "nothing to save". The old
-  strokes, images and file cards came back when the drawing was opened again.
-  Now Clear then Save writes an empty state and an empty preview for an existing
-  drawing, so the page stays clear. Old PNG-only drawings also delete any stale
-  state file on save.
-* **Database v9 (non-destructive).** `MIGRATION_8_9` adds `ai_accounts`,
-  `ai_chats` and `ai_messages` with their indexes. Existing notes, IDs, fonts and
-  all other data are kept.
-
-Not done in 6.0.0 (honest list):
-* Nothing in 6.0.0 was run on a phone or emulator. It was checked by a debug
-  build, Room schema export and code reading only. Real AI replies were not
-  tested with live API keys.
-* "Sign in" means adding your own API key for the provider. There is no
-  OAuth or account login window. The provider must allow direct API calls from
-  the phone with that key.
-* Model lists are a starting point and can get out of date. Pick "Other model
-  (type it)" to use any model name your provider supports.
-* Streaming replies, image input, voice input and AI file attachments are not
-  built. The reply appears when the model finishes.
-* AI can create new notes only. It cannot make tasks, read your notes, edit or
-  delete notes, or open Free Write.
-* AI history shows the saved chats. A failed request keeps your message in the
-  chat so you can send again; there is no retry button.
-* Chats are stored unencrypted in the local database (like normal notes). Only
-  the API keys are encrypted.
-* The AI Chat screen does not work offline. All other core notes features still
-  work without internet.
+Not done in 7.0.0 (honest list):
+* Nothing in 7.0.0 was run on a phone or emulator. It was checked by a debug build,
+  Room schema export, APK inspection and code reading only. Model download, model
+  loading, replies, note saving and settings screens were not tried on a device.
+* Local replies come from small 135M-1.5B models. They can be wrong, slow on low-end
+  phones, and they need free RAM (see the model list). Long prompts are cut to fit the
+  model context (about 1,000 tokens; less in Low-memory mode).
+* Online AI cannot be used yet because no provider has approved an official OAuth
+  client for ICE NOTES. The OAuth/PKCE code is built but is not connected to any live
+  provider.
+* AI tools use one picked note at a time. AI cannot read the whole notes database,
+  edit existing notes directly, make tasks or open other apps. Saved results are new
+  notes.
+* Streaming replies, image input, voice input and custom model files from the phone
+  are not built. The reply appears when the model finishes.
+* Model files are not included in backups.
 
 ## New in 5.0.0
 
@@ -557,6 +562,8 @@ and from the Notes toolbar. The FAB always creates a new note.
 | Background | AlarmManager exact alarms, BroadcastReceivers, foreground Service |
 | Audio | MediaRecorder (AAC in MPEG-4 container) |
 | Recording to text | Vosk 0.3.47 offline engine + bundled English model (`assets/model-en`) |
+| On-device AI | MediaPipe LLM Inference (`com.google.mediapipe:tasks-genai` 0.10.35), local `.task` models in `files/ai_models/` |
+| Online AI framework | Official OAuth 2.0 Authorization Code + PKCE, tokens in Android Keystore (no provider approved yet) |
 | Live dictation | Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE` |
 | Sharing | Android Sharesheet and FileProvider |
 | Browse Surfing browser | Android system WebView (split-screen browser + note pane, also in notes and Studio rooms) |
@@ -564,11 +571,14 @@ and from the Notes toolbar. The FAB always creates a new note.
 | Target / compile SDK | 34 (Android 14) |
 | Build | Gradle 8.6, Android Gradle Plugin 8.3.2, KSP |
 
-No analytics, advertising, tracking, cloud service or third-party network library is
-present. The only network use is the system WebView loading web pages in Browse
-Surfing, plus the download of an image only when the user picks it from a page. The
-offline speech engine and its English model are packaged inside the APK, which
-raises the APK size from about 6 MB to about 83 MB.
+No analytics, advertising, tracking or cloud service is present. Network use is:
+the system WebView loading web pages in Browse Surfing; the download of an image
+only when the user picks it from a page; optional speech pack downloads; model
+downloads in AI Studio only after the user agrees; and (in future, if a provider is
+approved) online AI requests. The offline speech engine, its English model and the
+MediaPipe LLM runtime (arm64-v8a only) are packaged inside the APK, which raises the
+APK size to about 87 MB. Local AI model files are not in the APK. The APK supports
+arm64 phones only; 32-bit phones are not supported by this build.
 
 ---
 
@@ -635,7 +645,7 @@ with your own release key.
 
 | Permission | Reason |
 | --- | --- |
-| `INTERNET` | Browse Surfing web browser (loads web pages you open and images you pick), optional speech pack downloads, and AI Chat replies from the provider you sign in to |
+| `INTERNET` | Browse Surfing web browser (loads web pages you open and images you pick), optional speech pack downloads, and optional AI Studio model downloads (only after you agree). Local AI needs no internet after download |
 | `RECORD_AUDIO` | Meeting recording and dictation, only after you press the button |
 | `POST_NOTIFICATIONS` | Reminders and the visible recording indicator |
 | `SCHEDULE_EXACT_ALARM` | On-time reminders. A normal alarm is used if denied |
@@ -645,16 +655,18 @@ with your own release key.
 
 No location, camera, contacts or storage permission is requested. INTERNET is used
 by the Browse Surfing browser pane (also inside notes and Studio rooms), by
-optional speech pack downloads, and by AI Chat when you send a message to the AI
-provider you signed in to. Notes, tasks, books and recordings work without internet.
+optional speech pack downloads, and by AI Studio to download a local model when you
+tap Download. Local AI runs with no internet. Notes, tasks, books, recordings and
+AI Studio with an installed model work without internet.
 
 ---
 
 ## 6. Database
 
-Room database `ive_notes.db`, version 9, schema exported to `app/schemas`.
-Tables added in later versions: `user_profiles` (v8) and `ai_accounts`, `ai_chats`,
-`ai_messages` (v9). The 6.0.0 AI tables are listed below.
+Room database `ive_notes.db`, version 10, schema exported to `app/schemas`.
+Tables added in later versions: `user_profiles` (v8), `ai_chats` and `ai_messages`
+(v9). Version 10 drops `ai_accounts` (the old API-key table). The AI tables are
+listed below.
 
 | Table | Important columns |
 | --- | --- |
@@ -673,7 +685,6 @@ Tables added in later versions: `user_profiles` (v8) and `ai_accounts`, `ai_chat
 | `meetings` | id, title, participants, meetingDate, description, agenda, notes, transcript, audioPath, createdAt, updatedAt |
 | `recordings` | id, meetingId, title, path, durationMs, createdAt |
 | `user_profiles` | id, userId (unique), name, passwordHash, salt, passwordEnc, createdAt, isActive |
-| `ai_accounts` | id, provider, label, model, baseUrl, apiKeyEnc, createdAt, isActive |
 | `ai_chats` | id, title, provider, model, createdAt, updatedAt |
 | `ai_messages` | id, chatId, role (user or assistant), content, createdAt, noteId (0 when none) |
 
@@ -685,7 +696,9 @@ files, and 4→5 adds note tags, subfolders, task recurrence/note link, journal,
 templates, bookmarks and note links with safe `ALTER TABLE ... DEFAULT` statements.
 5→6 adds pinned books and meeting note links; 6→7 adds locked notes and note
 fonts; 7→8 adds `user_profiles`; 8→9 adds `ai_accounts`, `ai_chats` and
-`ai_messages` with indexes on `ai_chats.updatedAt` and `ai_messages.chatId`.
+`ai_messages` with indexes on `ai_chats.updatedAt` and `ai_messages.chatId`;
+9→10 drops `ai_accounts` (old API keys removed) and keeps `ai_chats` and
+`ai_messages`.
 The 4→5 migration was tested on a copy of the old schema in SQLite: old rows keep
 their data with safe defaults.
 
@@ -711,6 +724,7 @@ theme so small text stays readable.
 * Free Write drawings: `files/sketches/` (PNG preview plus a `.ice.json` state file for new drawings)
 * Free Write card files and images: `files/sketch_files/`
 * Imported fonts: `files/fonts/`
+* Local AI models: `files/ai_models/` (downloaded `.task` files; not in backups)
 * Shared exports: `cache/exports/`
 * Backups: wherever you save them through the system file picker
 
@@ -721,6 +735,28 @@ Audio and images can be shared separately from the share sheet.
 ---
 
 ## 8. Honest limitations
+
+* **This APK is arm64 only.** It installs on 64-bit ARM phones. 32-bit phones are
+  not supported by this build (the native AI and speech libraries are kept arm64 only
+  to stay under GitHub's 100 MB file limit).
+* **AI Studio was not run on a phone in this build.** Model download, loading and
+  replies use the MediaPipe runtime and were checked by build and code reading only.
+* **Online AI is not available today.** OpenAI Sign in with ChatGPT, Google account
+  access to Gemini and Claude subscription sign-in are not offered to third-party apps
+  without approval. ICE NOTES shows an honest "Not available" status and has no fake
+  sign-in button. No API keys, cookies or private web APIs are used.
+* **Local AI models are small and need RAM.** The catalog offers 135M-1.5B models.
+  Answers can be wrong or slow. Phones need about 0.5-2.5 GB free RAM depending on the
+  model; Low-memory mode reduces the context size. A downloaded model takes 167 MB to
+  1.6 GB of storage.
+* **AI tools work on one picked note.** Locked notes cannot be sent to AI. AI cannot
+  edit an existing note or make tasks; save a result as a new note instead.
+* **Model files are not in backups.** After restoring on a new phone, download the
+  model again. Chat history is in backups; old `aiAccounts` entries in old backups are
+  ignored.
+* **AI chat history is stored unencrypted** in the local database, like notes. Any
+  future OAuth tokens are encrypted with the Android Keystore. Chat history can be
+  erased at any time.
 
 * **Phone call audio cannot be captured.** Android does not let a normal app record
   phone call audio or another app's call audio (for example WhatsApp, Meet or
@@ -780,17 +816,24 @@ Audio and images can be shared separately from the share sheet.
 
 Performed in this environment:
 
-* `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (about 83 MB).
-* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 16,
-  versionName 6.0.0, minSdk 26, targetSdk 34, permissions as listed above.
-* Room schema exported to `app/schemas/com.ivenotes.app.data.AppDatabase/9.json`;
-  the `ai_accounts`, `ai_chats` and `ai_messages` tables and indexes match
-  `MIGRATION_8_9`.
-* `aapt2 dump permissions` — INTERNET is present for Browse Surfing; no storage,
-  location, camera or contacts permission is present.
+* `:app:assembleDebug` — **BUILD SUCCESSFUL**, APK produced (86,729,709 bytes,
+  md5 `1c8f1974b80ff9ab52bca5290ba415f3`).
+* `aapt2 dump badging` — package `com.ivenotes.app`, versionCode 18,
+  versionName 7.0.0, minSdk 26, targetSdk 34, permissions as listed above.
+* Room schema exported to `app/schemas/com.ivenotes.app.data.AppDatabase/10.json`;
+  `ai_accounts` is gone and `ai_chats` / `ai_messages` match `MIGRATION_9_10`.
+* `aapt2 dump permissions` — INTERNET is present for Browse Surfing and optional
+  model downloads; no storage, location, camera or contacts permission is present.
 * The APK contains the adaptive icon and PNG launcher icons for mdpi to xxxhdpi.
-* The APK contains the Vosk native libraries and all 14 files of the bundled
-  English model under `assets/model-en`.
+* The APK contains `lib/arm64-v8a/libllm_inference_engine_jni.so` (MediaPipe LLM
+  Inference), the Vosk native library and the bundled English model under
+  `assets/model-en`. arm64-v8a only is kept so the APK stays under GitHub's
+  100 MB file limit.
+* Model catalog URLs were checked from this machine: the three Hugging Face files
+  (`Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task`,
+  `SmolLM-135M-Instruct_multi-prefill-seq_q8_ekv1280.task`,
+  `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task`) answer HTTP 200
+  without login, with the sizes shown in the app.
 
 Not performed here: running the app on a device or emulator. This build environment
 has no KVM and no usable hardware acceleration, so the APK was not executed. The
@@ -811,16 +854,25 @@ manual checks below still need a real phone.
    Write page; check each card colour and badge, and open the file.
 7. Share a protected note with an imported font to another ICE NOTES copy; open it
    with the share password, check the font, then change the font from the menu.
-8. Settings > AI models > Add AI model: sign in with a real API key for ChatGPT or
-   DeepSeek and one other provider; check the model shows as active.
-9. Open AI Chat from Home, send a normal question, check the reply appears. Send
-   "Make a note about my plan for tomorrow", check the Saved note button opens the
-   new note, and check the note is in the notes list.
-10. Long-press an AI reply and tap Save as note; check the note is saved.
-11. Tap New, send another message, open History, open the older chat, delete a
-   chat, and check the AI-made notes are still in the notes list.
-12. Switch the AI model from the chat header, export a backup, restore it on a
-   second copy (or after clearing AI data), and check the AI models and chats return.
+8. Check Home has no AI Studio button at first. Open Settings > AI Studio > AI
+   models, tap a model and read the size, free storage and RAM text. Tap Download,
+   watch the progress, then check the model is "in use" and the AI Studio button
+   appears on Home.
+9. Turn on airplane mode. Open AI Studio > Chat, send "Make a note about my plan for
+   tomorrow"; check the reply appears, the Saved note button opens the new note and
+   the note is in the notes list. Long-press a reply > Save as note.
+10. Pick a note, run Summarize, Rewrite, Title, Tasks, List and Ask note; check a
+    result appears and Save as note makes a new note. Check that a locked note is not
+    in the note picker.
+11. Open History, open an older chat, delete a chat; check AI-made notes stay. Use
+    More > Erase chat history and check the history is empty.
+12. Switch Offline/Online and tap Online providers: check all three show "Not
+    available" with the reason and there is no sign-in button or API-key field.
+    Turn on Low-memory mode, run a tool, then remove the downloaded model and check
+    the AI Studio button hides from Home again.
+13. Export a backup, restore it in a second copy and check the AI chats return while
+    old API-key entries are not restored. Check Settings > Clear all local data
+    removes `files/ai_models` (only on a test device).
 13. Open Free Write with an existing drawing, add a file and write a stroke, tap
    Clear then Save, reopen the drawing from Studio and check the page is empty.
 14. Create and edit a note, close the app, reopen it — the note is still there.
@@ -926,3 +978,47 @@ manual checks below still need a real phone.
 47. Tick a normal task and tap Undo in the message. Check it reopens.
 48. Upgrade install over 2.1.0: check that existing notes, tasks, books, meetings and
     settings are still there (database 5 → 6).
+
+---
+
+## 10. AI Studio security documentation
+
+| Topic | What the app does |
+| --- | --- |
+| API keys | Removed in 7.0.0. No API-key screen, no key storage. `ai_accounts` is dropped by migration 9 to 10. Old `aiAccounts` backup entries are ignored on restore. |
+| Online authorization | Official OAuth 2.0 Authorization Code with PKCE only (`OAuthPkce.kt`): random verifier, S256 challenge, state check, system browser for sign-in, token exchange over HTTPS. No provider is approved, so no sign-in button is shown. |
+| Token storage | `KeystoreVault.kt` encrypts any future token with AES-256-GCM using a key generated in the Android Keystore (alias `ice_notes_ai_vault`). Tokens are stored as ciphertext only, never as plain text. |
+| Disconnect | `OnlineProviders.disconnect` clears access token, refresh token and expiry from the vault. Clear all local data calls `KeystoreVault.clearAll`. |
+| No unofficial access | No browser cookie or session-token extraction, no private web API imitation, no use of Claude.ai or ChatGPT subscription credentials. Unavailable providers stay off. |
+| Notes privacy | Notes stay in the app database. Only the one note the user picks is put into a prompt. The whole database is never uploaded or sent. Locked notes are excluded from the picker. |
+| Online approval | Before any online request that includes a note, the app shows a dialog naming the provider and the note. There is no silent switch to online or to a paid service. |
+| No silent fallback | `AiRouter` returns a blocked reason when the chosen mode has no ready engine. Offline failure does not call online, and online failure does not change local notes. |
+| Analytics | None. No note content is transmitted for analytics or crash reports. |
+| Chat history | Stored locally like notes (`ai_chats`, `ai_messages`). Can be erased with AI Studio > More > Erase chat history or Settings. |
+| Model files | Downloaded only after the user confirms the size dialog, from public Hugging Face URLs over HTTPS into app-private storage. The user can remove them. Low-memory mode can be turned on to reduce RAM use. |
+
+---
+
+## 11. AI testing report
+
+Environment limits: no device or emulator is available in this build environment
+(no `/dev/kvm`), so runtime behaviour was not executed. The table says exactly what
+was checked and what still needs a phone check.
+
+| # | Required test | Status in this build | Evidence / what still needs a phone |
+| --- | --- | --- | --- |
+| 1 | App launches without internet | Not run at runtime | Build passes; core app has no network call on launch. Phone check needed. |
+| 2 | Local AI works after model installation | Not run at runtime | MediaPipe runtime + `.task` catalog integrated and compiled; model load/reply needs a phone check. |
+| 3 | Notes remain accessible offline | Not run at runtime | Notes use local Room DB only; note storage is unchanged. Phone check needed. |
+| 4 | OAuth cancellation is handled | Code-level only | `OAuthPkce.parseRedirect` handles `error` and `error_description`; no provider is live to trigger it. |
+| 5 | Invalid authorization is handled | Code-level only | State mismatch and missing code throw a clear error; no live provider. |
+| 6 | Expired tokens are handled | Code-level only | `OnlineProviders.status` returns EXPIRED when the stored expiry is past; no live provider. |
+| 7 | Unauthorized providers cannot receive notes | Code-level + design | `AiRouter` returns Online only for a connected, approved provider; all providers have `signInAvailable = false` and no client id, so no online send path exists. |
+| 8 | Disconnect removes stored credentials | Code-level only | `OnlineProviders.disconnect` and `KeystoreVault.clear` remove tokens; Clear all local data clears the vault. |
+| 9 | Online failure does not damage local notes | Code-level + design | The online path is blocked before any note upload; notes are written only by the explicit Save as note / AI note actions. |
+| 10 | No paid API is called accidentally | Code-level | No paid API endpoint, API key field or HTTP AI client is left in the app after removing the old API-key code. |
+
+Build checks that passed: `:app:assembleDebug` BUILD SUCCESSFUL; schema v10
+exported; APK badging shows versionName 7.0.0 / versionCode 18; both arm native
+native library for MediaPipe LLM Inference is inside the APK; model catalog URLs answer
+HTTP 200 from this machine.
