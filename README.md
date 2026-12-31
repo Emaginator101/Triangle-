@@ -8,6 +8,72 @@ in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
 and by optional speech pack downloads. ICE NOTES has no AI features.
 
+## New in 8.1.0
+
+* **Settings is short and easy to search.** The Settings main page now has a search
+  box and three groups of rows, each row with an icon, a label and an arrow:
+  **Profile and IDs**; **Appearance**, **Notes and tasks**, **Notifications**,
+  **Recording and speech**; **Backup and data**, **Security**,
+  **Privacy and permissions**, **About**. Each row opens its own page with a Back
+  link. **Linked notes and graph** now lives in **Notes and tasks**. **Clear all
+  local data** sits at the bottom of **Backup and data** in red and asks twice.
+  Search finds a setting by words (for example "shuffle", "font", "speech") and
+  opens the page where it lives.
+* **Export backup has two big cards.** **Protected backup** is marked
+  **Recommended** ("Full backup, locked with your password."). **Plain backup**
+  says "Anyone with the file can read it. IDs are not included." A plain backup
+  now leaves IDs out completely. A progress dialog shows while the file is built,
+  then the saved file name or a clear error message.
+* **IDs no longer keep the password.** ICE NOTES keeps only the salted password
+  hash. The old encrypted copy was removed from the code, restore messages and
+  backup files, so no screen can show an ID password again. Protected backups carry
+  the salt and hash, so the original password still works after a restore. New
+  password hashes use 210,000 PBKDF2 rounds with a version prefix; older hashes
+  (12,000 rounds) still verify.
+* **Home shows a Features grid and a profile circle.** The Features grid has
+  **Free Write**, **Books**, **Rooms**, **Files**, **Journal**, **Websites** and
+  **Meetings**. The round profile picture (own photo, built-in picture, letter card
+  or person icon) sits beside Settings. Tap it to open the ID panel: picture, name,
+  ID, **Copy ID**, **Share ID**, **Switch ID** (asks for that ID's password) and
+  **Manage IDs**. The Home three-dot menu is removed.
+* **Studio tab is removed.** The bottom bar now has four tabs: **Home**, **Notes**,
+  **Tasks**, **Library**. The selected tab label is bold.
+* **One screen for each tool.** Free Write, Books, Rooms, Files, Journal, Websites
+  and Meetings each have their own screen with a title, a search box (where the
+  tool needs one) and one add button. Rooms, Files and Free Write are new list
+  screens (`LibraryListsActivity`).
+* **Profile picture screen with preview and Shuffle.** New
+  `ProfilePictureActivity`: big preview, **Shuffle a picture**, **Choose my photo**
+  (shows the picked photo before saving), and 8 **letter cards** (the first letter
+  of your name in 4 colours and fonts, plus 4 letter-word cards such as
+  "A - Amber"). Nothing is saved until **Save picture**. **Use only my first
+  letter** removes the picture.
+* **Speech test screen.** Settings > Recording and speech > **Speech test** runs
+  the built-in offline Vosk engine on a saved recording and shows real numbers:
+  test time, speed (times real time), memory, app memory and the text. All audio
+  and text stay on the phone.
+* **Small fixes.** The month calendar in CalendarActivity now starts the week on
+  Monday, the same as the Tasks calendar. Rows have a pressed ripple.
+
+Not done in 8.1.0 (honest list):
+* Nothing in 8.1.0 was run on a phone or emulator. It was checked by a debug
+  build only. Every screen, the ID panel, Shuffle, export and restore need a real
+  phone check.
+* The speech engine work is at Step 1 only. Whisper, Moonshine, Parakeet and the
+  Silero voice detector are not in this build: sherpa-onnx has no Maven Central
+  Android library, so it needs its own AAR and JNI files added first. The speech
+  test screen measures Vosk only. Live dictation still uses the phone's speech
+  service. Steps 2 to 6 (voice detection, final pass, live draft, doubtful-word
+  review, noise tests, translation) are not built.
+* Backup files still do not contain audio recordings, images or attachments.
+  Protected backup holds notes, tasks, books, rooms, journal, websites, fonts,
+  templates, IDs (hashed) and details of media. It is not a zip of files yet.
+* Automatic backup, locked-note content encryption rework and ID hash auto-upgrade
+  on verify are not built. Old hashes verify but are not rewritten until the
+  password or PIN is changed.
+* The unused StudioFragment file is still in the source tree, but no tab or menu
+  opens it.
+
 ## New in 8.0.0
 
 * **All AI features were removed.** AI Studio, AI chat history, local AI model
