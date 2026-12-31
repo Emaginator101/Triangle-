@@ -8,6 +8,25 @@ in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
 and by optional speech pack downloads. ICE NOTES has no AI features.
 
+## New in 9.0.0
+
+* **Speech engine steps 1 to 6 are built.** Open **Settings > Recording and speech > Speech engine**. The engine is Vosk with the model inside the app; audio, text and corrections stay on the phone.
+  * **Step 1: Engine test.** Runs Vosk on a saved meeting recording and shows test time, speed, memory and text.
+  * **Step 2: Record, sound check and final pass.** Tap Start recording. The app saves a 16 kHz mono WAV file and keeps the original audio unchanged. It checks the sound and warns when it is too quiet, clipped or noisy. It finds speech at pauses with a short quiet edge kept on both sides, then changes each speech part into text with word confidence and word times.
+  * **Step 3: Live draft and language.** Words appear while you speak. Pick a language pack, or Auto (uses your phone language). English is built in.
+  * **Step 4: Doubtful words and personal word list.** Low-confidence words are underlined. Tap one to play that part of the audio and choose **Use this word** (accept a suggestion or type the right word) or **Keep original**. Suggestions come from your own word list and accepted corrections. Type `[unclear]` when you are not sure. The app never fills a gap itself, and numbers, dates and "not" get no suggestion. Learned corrections stay on the phone and have a Delete button.
+  * **Step 5: Noise test.** Makes a separate noise-reduced copy (soft noise gate). **Compare original and noise-reduced audio** shows the text and time of both versions. **Play original** and **Play noise-reduced** let you listen. A switch turns the cleaned copy on for the final pass; it is off by default.
+  * **Step 6: Translation.** On-device translation with Google ML Kit. Pick the source and target language and tap **Translate the text**. A pack downloads once, then works offline. The original text is kept beside the translation. **Delete translation packs** removes them.
+* **Backup of everything in one file.** Export backup now makes one ZIP file with all data **and all files**: notes, tasks, books, rooms, journal entries, websites, templates, fonts, IDs (protected file only), and every recording, note attachment, board image, board file, Free Write drawing and card file, Studio file, speech recording and profile photo (protected file only). The progress dialog shows a bar and percent, then the file name, size and file count, or a clear error. A protected backup encrypts every file inside the ZIP with a key from your password; the password is not in the file.
+* **Restore reads the new ZIP and old backups.** Restore accepts the new plain ZIP, the new protected ZIP and old `.json` backups. Files are put back into app storage and their paths are found again. A plain backup contains no IDs and no profile photos.
+
+Not done in 9.0.0 (honest list):
+* Nothing in 9.0.0 was run on a phone or emulator. It was checked by a debug build only. Recording, the live draft, word review, audio playback, the noise test, translation and the new backup and restore need a real phone check.
+* Whisper, Moonshine, Parakeet and the Silero voice detector are not in this build. They need the sherpa-onnx library, which is not on Maven Central. The voice activity check is an energy check made on the phone, and the live draft is Vosk streaming.
+* Translation uses Google ML Kit (packs from Google, download once). ML Kit is not in the earlier plan without your approval; it was added because you asked for the full engine. MADLAD-400 is not included and NLLB-200 is not used. Translation between two non-English languages passes through English. Speech languages and translation languages use different lists, so the pickers are separate.
+* Automatic backup to a folder is not built. The debug signing key was not checked for an update over 8.1.0 on a phone. Old ID password hashes still verify but are not rewritten on verify.
+* The speech engine records WAV 16 kHz mono and stops at 30 minutes. "Change into text" on meeting recordings still uses the Vosk transcriber.
+
 ## New in 8.1.0
 
 * **Settings is short and easy to search.** The Settings main page now has a search
