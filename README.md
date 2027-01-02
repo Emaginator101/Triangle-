@@ -1,12 +1,24 @@
-# ICE NOTES
+# Triangle Notebook
 
 **Your Thoughts. Your Space.**
 
-ICE NOTES is a complete, offline-first Android notes, tasks and meeting notebook.
-It uses no ICE NOTES account and no cloud database. All personal data stays
+Triangle Notebook is a complete, offline-first Android notes, tasks and meeting notebook.
+It uses no account and no cloud database. All personal data stays
 in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
-and by optional speech pack downloads. ICE NOTES has no AI features.
+and by optional speech pack downloads. The app has no AI features.
+
+## New in 9.2.0
+
+* **App name is Triangle Notebook again.** The launcher label, Settings, About, backup screens and shared text use Triangle Notebook. Old backups still restore, because the backup format marker is unchanged.
+* **New app icon from your image.** A dark teal notebook with spiral coils on the left, cream pages behind and a striped cream triangle with a nib on the cover, on a warm beige background. The adaptive icon and all legacy launcher sizes are new.
+* **Profile picture: Shuffle is removed.** The Shuffle button and the category chips are gone. **All ready-made pictures** from the 12 categories plus the Letter cards are shown in one grid at the bottom of the Profile picture screen. Tap any picture to preview it, then tap **Save picture**. **Choose my photo** (crop and zoom) and **Use only my first letter** are kept.
+* **Calendar look follows your third image.** Orange rounded square with the date number in the centre for the chosen day, dots inside it, plain numbers for other days, Sunday-first weekdays, a day card ("Today · Jan 12") with events, tasks, reminders and notes, an Upcoming section, and a large orange **+ Add Event** button at the bottom. Week and Day views use the same style.
+* **To-do look follows your third image.** Big heading (Today, Upcoming, Overdue, Completed, All tasks) with an orange underline and the task count, rounded task cards with a round check, description, priority pill (High, Medium, Low, Done) and a ⋮ button, section headers (Overdue, Today, Upcoming · N tasks), and a large orange **+ Add Task** button at the bottom. The Week and Month task views use the same centred-number day cells. The task editor uses stacked rounded fields: Task title, Description, Due date, Reminder, Priority pill, then More options.
+* **Version 9.2.0 (versionCode 23), database stays at version 12.** No database change.
+
+Not done in 9.2.0 (honest list):
+* Nothing in 9.2.0 was run on a phone or emulator. It was checked by a debug build only. The new icon, the profile grid, the calendar, the task list and the task editor need a real phone check.
 
 ## New in 9.1.0
 
