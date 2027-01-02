@@ -8,6 +8,16 @@ in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
 and by optional speech pack downloads. The app has no AI features.
 
+## New in 9.2.1
+
+* **Dark mode fix on the note screen.** The three-dot menu (⋮) and the back arrow now use theme colours. The note toolbar keeps the theme background, but the old code took the icon colour from the note background colour. A light note colour in dark mode gave dark icons on the dark bar, so the icons were hard to see. The toolbar icons now match the other toolbar icons in light mode and dark mode, also after a theme switch.
+* **Dark mode fix on filter pills and chips.** Selected pills on Notes, Tasks, Search, Websites, Calendar and Free write now use the theme text colour, so the label stays readable on the dark selected pill background.
+* **App icon redrawn to match your picture more closely.** Dark teal notebook cover, cream page block on the right and bottom, six cream spiral coils, a bigger striped cream wing, the hollow triangle on the right and the solid nib below, on the warm beige background. Legacy icon sizes and the adaptive icon are new.
+* **Version 9.2.1 (versionCode 24), database stays at version 12.** No database change.
+
+Not done in 9.2.1 (honest list):
+* Nothing in 9.2.1 was run on a phone or emulator. It was checked by a debug build only. The dark mode note screen, the selected pills and the new icon need a real phone check.
+
 ## New in 9.2.0
 
 * **App name is Triangle Notebook again.** The launcher label, Settings, About, backup screens and shared text use Triangle Notebook. Old backups still restore, because the backup format marker is unchanged.
