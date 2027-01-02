@@ -8,6 +8,30 @@ in the app's private storage on the phone. Internet access is used by the
 Browse Surfing web browser to load web pages, including inside notes and Studio rooms,
 and by optional speech pack downloads. ICE NOTES has no AI features.
 
+## New in 9.1.0
+
+* **App name is ICE NOTES everywhere.** The launcher label, Settings, About and the backup screens use ICE NOTES. The old name does not appear in the app. The app icon is unchanged.
+* **Calendar redesign (new page).** Open **Tasks > calendar button** or any calendar shortcut.
+  * **Month, Week and Day views** with a simple switch at the top. Use ‹ and › to move, and **Today** to jump back.
+  * **Selected date and today** are clearly marked. Small coloured dots show days with events (orange), tasks (green), reminders (red) and notes (grey).
+  * **Upcoming events** are listed below the calendar.
+  * **Tap a date** to select it. **Tap the selected date again** (or **+ New event**) to create an event on that day.
+  * **Events** have a title, description, date and time, an optional reminder, an optional linked note and a Completed check. Edit or delete an event by tapping it. Completed events are struck through.
+* **To-do list upgrade.** New **Sort: By date / My order** switch. In **My order**, press and hold a task and drag it to a new place; the order is saved on the phone. Overdue tasks now show at the top of **Today** with a red **Overdue** label. The task editor has a new **Folder** link. Today, Upcoming, Overdue, Completed and All tabs, reminders, priorities, repeat, linked note and subtasks are kept.
+* **Profile picture gallery.** Open **Settings > Profile and IDs > Change picture**.
+  * **12 categories** with 8 ready-made pictures each: Minimalist, Abstract, Technology, Nature, Animals, Gaming, Cartoon, Geometric, Gradient, First letter, Books and study, Professional. All pictures are drawn inside the app, so the gallery works fully offline.
+  * **Large round preview**, **Save picture**, and **Use only my first letter** are kept.
+  * **Shuffle a picture** picks a new random picture each time and changes only the preview.
+  * **Choose my photo** now opens a crop step: drag to move the photo, pinch to zoom, then tap **Use photo**. Nothing is saved until **Save picture**.
+  * **First letter** styles use the first letter of your name with different colours and styles. The old **Letter cards** are still there under the Letter cards chip.
+* **Full backup covers more.** The one-file ZIP backup now also includes calendar events and the new task order, plus your ID profile photos in a protected backup (they stay out of a plain backup). Audio, video, music, documents, photos, drawings and Studio files in app storage are packed as before. Restore reads old and new backups.
+* **Database version 12, no data loss.** Migration 11 to 12 only adds the new events table and two new columns with safe defaults. Notes, tasks, IDs and all other data are kept.
+
+Not done in 9.1.0 (honest list):
+* Nothing in 9.1.0 was run on a phone or emulator. It was checked by a debug build only. Calendar views, event reminders, task drag order, the avatar gallery, photo crop and backup restore need a real phone check.
+* The calendar has no repeating events and no all-day switch. Events do not sync between phones.
+* The avatar gallery draws pictures in code; it does not use photo-style artwork.
+
 ## New in 9.0.0
 
 * **Speech engine steps 1 to 6 are built.** Open **Settings > Recording and speech > Speech engine**. The engine is Vosk with the model inside the app; audio, text and corrections stay on the phone.
